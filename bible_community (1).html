@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리 소그룹 성경읽기</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#1e3a6e; --blue:#2a5298; --blue-mid:#3a6bc4; --blue-light:#e8eef7; --blue-text:#0c447c;
+  --green:#2e7d32; --green-light:#e8f5e9; --red:#c62828; --red-light:#fdecea;
+  --amber-light:#fff8e1; --amber-text:#795548;
+  --bg:#f0f4fc; --surface:#fff; --border:rgba(42,82,152,0.12);
+  --text:#1a1e2e; --text-sub:#5a6480; --text-hint:#9aa0b4;
+  --radius:14px; --radius-sm:8px; --shadow:0 2px 16px rgba(42,82,152,0.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.layout{display:flex;min-height:100vh;}
+.sidebar{width:220px;flex-shrink:0;background:var(--navy);display:flex;flex-direction:column;padding:0 0 24px;position:sticky;top:0;height:100vh;}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:12px;}
+.sidebar-logo .cross{font-size:20px;margin-bottom:5px;color:rgba(255,255,255,0.9);}
+.sidebar-logo h1{font-size:13px;font-weight:700;color:#fff;line-height:1.4;cursor:pointer;}
+.sidebar-logo h1:hover{opacity:.8;}
+.sidebar-logo p{font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;margin:2px 10px;border-radius:var(--radius-sm);cursor:pointer;color:rgba(255,255,255,0.55);font-size:13px;font-weight:400;transition:all .18s;border:none;background:none;width:calc(100% - 20px);text-align:left;}
+.nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.85);}
+.nav-item.active{background:rgba(255,255,255,0.13);color:#fff;font-weight:500;}
+.nav-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0;}
+.sidebar-bottom{margin-top:auto;padding:0 10px;}
+.member-chip{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:var(--radius-sm);background:rgba(255,255,255,0.07);margin-top:6px;cursor:pointer;}
+.member-chip:hover{background:rgba(255,255,255,0.12);}
+.member-chip .av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;background:var(--blue-light);color:var(--blue-text);background-size:cover;background-position:center;}
+.main{flex:1;padding:32px 36px;overflow-y:auto;}
+.page{display:none;} .page.active{display:block;}
+.page-title{font-size:22px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.page-sub{font-size:13px;color:var(--text-sub);margin-bottom:28px;}
+.card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:20px 24px;box-shadow:var(--shadow);}
+.card+.card{margin-top:14px;}
+.card-title{font-size:12px;font-weight:500;color:var(--text-sub);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+.stat{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:18px 20px;box-shadow:var(--shadow);}
+.stat-num{font-size:28px;font-weight:700;color:var(--blue);line-height:1;}
+.stat-label{font-size:12px;color:var(--text-sub);margin-top:5px;}
+.progress-bar{background:var(--blue-light);border-radius:99px;height:7px;}
+.progress-fill{background:var(--blue);border-radius:99px;height:7px;transition:width .4s;}
+.progress-fill.green{background:var(--green);}
+.member-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.member-row:last-child{border-bottom:none;}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;}
+.member-info{flex:1;}
+.member-name{font-size:14px;font-weight:500;color:var(--text);}
+.member-prog{font-size:12px;color:var(--text-sub);}
+.mini-bar-wrap{background:var(--blue-light);border-radius:99px;height:4px;margin-top:4px;}
+.mini-bar{background:var(--blue);border-radius:99px;height:4px;}
+.streak{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--amber-light);color:var(--amber-text);white-space:nowrap;}
+.role-badge{font-size:10px;padding:2px 7px;border-radius:99px;margin-left:6px;}
+.role-leader{background:var(--blue-light);color:var(--blue-text);}
+.role-member{background:#f3f4f6;color:#6b7280;}
+.med-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:18px 20px;box-shadow:var(--shadow);margin-bottom:14px;}
+.med-verse{font-size:12px;font-weight:600;color:var(--blue);margin-bottom:8px;}
+.med-author{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.med-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.med-name{font-size:12px;font-weight:500;color:var(--text);}
+.med-time{font-size:11px;color:var(--text-hint);margin-left:auto;}
+.med-body{font-size:14px;color:var(--text);line-height:1.75;font-family:'Noto Serif KR',serif;}
+.comment-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);}
+.comment{font-size:12px;color:var(--text-sub);padding:3px 0;}
+.comment strong{color:var(--text);}
+.comment-input-row{display:flex;gap:6px;margin-top:8px;}
+.comment-input-row input{flex:1;padding:7px 11px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);font-size:12px;color:var(--text);font-family:inherit;}
+.comment-input-row input:focus{outline:none;border-color:var(--blue);}
+.chip{display:inline-block;font-size:12px;padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text-sub);cursor:pointer;margin:3px;}
+.chip:hover{background:var(--blue-light);}
+.chip.active{background:var(--blue-light);border-color:var(--blue);color:var(--blue-text);font-weight:500;}
+textarea{width:100%;min-height:90px;padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg);font-size:13px;color:var(--text);resize:vertical;font-family:'Noto Sans KR',sans-serif;line-height:1.7;}
+textarea:focus{outline:none;border-color:var(--blue);}
+.ai-box{background:var(--blue-light);border-radius:var(--radius-sm);padding:14px 16px;border:1px solid rgba(42,82,152,0.15);min-height:48px;}
+.ai-label{font-size:11px;font-weight:600;color:var(--blue);margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--blue);}
+.btn-row{display:flex;gap:8px;margin-top:10px;}
+.btn-outline{flex:1;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--blue);background:var(--surface);color:var(--blue);font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;}
+.btn-outline:hover{background:var(--blue-light);}
+.btn-primary{flex:1;padding:10px;border-radius:var(--radius-sm);border:none;background:var(--blue);color:white;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;}
+.btn-primary:hover{background:var(--blue-mid);}
+.btn-sm{padding:7px 14px;border-radius:var(--radius-sm);border:none;background:var(--blue);color:white;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:inherit;}
+.btn-sm:hover{background:var(--blue-mid);}
+.btn-danger{padding:8px 14px;border-radius:var(--radius-sm);border:none;background:var(--red);color:white;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;}
+.search-add-row{display:flex;gap:8px;margin-bottom:16px;}
+.search-add-row input{flex:1;padding:9px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);font-size:13px;color:var(--text);font-family:inherit;}
+.search-add-row input:focus{outline:none;border-color:var(--blue);}
+.btn-add{padding:9px 18px;border-radius:var(--radius-sm);border:none;background:var(--blue);color:white;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;font-family:inherit;}
+.btn-add:hover{background:var(--blue-mid);}
+.add-form-card{background:var(--blue-light);border-radius:var(--radius-sm);border:2px solid var(--blue);padding:16px;margin-bottom:16px;display:none;}
+.add-form-card.open{display:block;}
+.add-form-card input,.add-form-card select{width:100%;padding:8px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);background:white;font-size:13px;color:var(--text);font-family:inherit;margin-bottom:8px;}
+.icon-btn{width:30px;height:30px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.icon-btn:hover{background:#f3f4f6;}
+.icon-btn.del:hover{background:var(--red-light);border-color:#f5a0a0;}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:100;align-items:center;justify-content:center;}
+.modal-backdrop.open{display:flex;}
+.modal{background:white;border-radius:var(--radius);padding:28px 28px 22px;width:340px;box-shadow:0 8px 40px rgba(0,0,0,0.18);}
+.modal h3{font-size:16px;font-weight:700;margin-bottom:8px;}
+.modal p{font-size:13px;color:var(--text-sub);line-height:1.6;margin-bottom:20px;}
+.modal-btns{display:flex;gap:8px;}
+.btn-cancel-modal{flex:1;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);background:white;font-size:13px;cursor:pointer;font-family:inherit;color:var(--text-sub);}
+.btn-delete{flex:1;padding:10px;border-radius:var(--radius-sm);border:none;background:var(--red);color:white;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--navy);color:white;padding:10px 22px;border-radius:99px;font-size:13px;z-index:200;transition:transform .3s ease;pointer-events:none;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.dots{display:inline-flex;gap:4px;align-items:center;}
+.dots span{width:5px;height:5px;border-radius:50%;background:var(--blue);animation:blink 1.2s infinite;}
+.dots span:nth-child(2){animation-delay:.2s;} .dots span:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:.2;}40%{opacity:1;}}
+.verse-box{background:var(--blue-light);border-left:3px solid var(--blue);padding:14px 16px;border-radius:0 var(--radius-sm) var(--radius-sm) 0;margin-bottom:16px;}
+.verse-ref{font-size:11px;font-weight:700;color:var(--blue);margin-bottom:5px;}
+.verse-text{font-family:'Noto Serif KR',serif;font-size:14px;color:var(--blue-text);line-height:1.7;}
+/* firebase notice */
+.fb-notice{background:#fff8e1;border:1px solid #ffe082;border-radius:var(--radius-sm);padding:14px 16px;font-size:13px;color:#5d4037;line-height:1.7;margin-bottom:14px;}
+.fb-notice strong{color:#e65100;}
+.fb-connected{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:var(--radius-sm);padding:10px 14px;font-size:12px;color:#1b5e20;margin-bottom:14px;display:flex;align-items:center;gap:6px;}
+.fb-dot{width:7px;height:7px;border-radius:50%;background:#2e7d32;}
+/* goal cards */
+.goal-card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);padding:16px 20px;box-shadow:var(--shadow);margin-bottom:10px;cursor:pointer;transition:border-color .15s;}
+.goal-card:hover{border-color:var(--blue);}
+.goal-card.active-goal{border:2px solid var(--blue);}
+.goal-card.done-goal{opacity:.7;}
+.goal-status{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:500;}
+.status-active{background:var(--blue-light);color:var(--blue-text);}
+.status-done{background:var(--green-light);color:var(--green);}
+/* inline edit */
+input[type=text].inline-edit{background:transparent;border:none;border-bottom:1.5px solid var(--blue);border-radius:0;padding:2px 4px;font-size:inherit;font-weight:inherit;color:inherit;font-family:inherit;outline:none;width:100%;}
+@media(max-width:700px){
+  .sidebar{display:none;} .main{padding:20px 16px;} .grid2,.grid3{grid-template-columns:1fr;}
+  .mobile-tabs{display:flex;position:sticky;top:0;background:white;z-index:10;border-bottom:1px solid var(--border);margin:-20px -16px 20px;overflow-x:auto;}
+  .mobile-tab{flex:1;padding:12px 4px;font-size:11px;color:var(--text-sub);text-align:center;cursor:pointer;white-space:nowrap;border:none;background:none;border-bottom:2px solid transparent;min-width:60px;}
+  .mobile-tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:500;}
+}
+@media(min-width:701px){.mobile-tabs{display:none;}}
+
+/* ── 온보딩 ── */
+#onboarding{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;}
+.ob-card{background:var(--surface);border-radius:20px;border:1px solid var(--border);box-shadow:0 8px 40px rgba(42,82,152,0.12);width:100%;max-width:440px;padding:36px 32px;}
+.ob-step{display:none;} .ob-step.active{display:block;}
+.ob-cross{font-size:32px;text-align:center;margin-bottom:8px;}
+.ob-title{font-size:22px;font-weight:700;text-align:center;margin-bottom:6px;}
+.ob-sub{font-size:13px;color:var(--text-sub);text-align:center;margin-bottom:28px;line-height:1.6;}
+.ob-label{font-size:12px;color:var(--text-sub);margin-bottom:5px;font-weight:500;}
+.ob-input{width:100%;padding:11px 14px;border-radius:var(--radius-sm);border:1.5px solid var(--border);font-size:14px;font-family:inherit;color:var(--text);margin-bottom:14px;transition:border-color .15s;}
+.ob-input:focus{outline:none;border-color:var(--blue);}
+.ob-btn{width:100%;padding:13px;border-radius:var(--radius-sm);border:none;background:var(--blue);color:white;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s;}
+.ob-btn:hover{background:var(--blue-mid);}
+.ob-btn-outline{width:100%;padding:11px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:transparent;color:var(--text-sub);font-size:14px;cursor:pointer;font-family:inherit;margin-top:8px;}
+.ob-btn-outline:hover{background:var(--bg);}
+.ob-role-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.ob-role-btn{padding:16px 10px;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--surface);cursor:pointer;text-align:center;transition:all .15s;}
+.ob-role-btn:hover{border-color:var(--blue);background:var(--blue-light);}
+.ob-role-btn.selected{border-color:var(--blue);background:var(--blue-light);}
+.ob-role-icon{font-size:28px;margin-bottom:6px;}
+.ob-role-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;}
+.ob-role-desc{font-size:11px;color:var(--text-sub);line-height:1.4;}
+.ob-progress{display:flex;justify-content:center;gap:6px;margin-bottom:24px;}
+.ob-dot{width:6px;height:6px;border-radius:50%;background:var(--border);}
+.ob-dot.active{background:var(--blue);}
+.ob-dot.done{background:var(--blue-light);}
+.ob-notice{background:var(--blue-light);border-radius:var(--radius-sm);padding:12px 14px;font-size:12px;color:var(--blue-text);line-height:1.6;margin-bottom:14px;}
+.ob-step-label{font-size:11px;font-weight:500;color:var(--text-hint);text-align:center;margin-bottom:16px;text-transform:uppercase;letter-spacing:.6px;}
+
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="cross">✝</div>
+      <h1 id="groupNameDisplay" onclick="editGroupName()" title="클릭해서 이름 수정">우리 소그룹 성경읽기</h1>
+      <p>소그룹 이름을 클릭해 수정하세요</p>
+    </div>
+    <button class="nav-item active" onclick="goPage('plan',this)"><span class="nav-icon">📖</span> 읽기 계획</button>
+    <button class="nav-item" onclick="goPage('community',this)"><span class="nav-icon">👥</span> 공동체 현황</button>
+    <button class="nav-item" onclick="goPage('meditation',this)"><span class="nav-icon">✍️</span> 묵상 나눔</button>
+    <button class="nav-item" onclick="goPage('members',this)"><span class="nav-icon">⚙️</span> 멤버 관리</button>
+    <button class="nav-item" id="navSettings" onclick="goPage('settings',this)" style="display:none;"><span class="nav-icon">🔧</span> Firebase 설정</button>
+    <div class="sidebar-bottom">
+      <div class="member-chip" onclick="goPage('profile',null)" id="sidebarChip">
+        <div class="av" id="sidebarAv">나</div>
+        <div style="flex:1;min-width:0;">
+          <div id="sidebarName" style="font-size:12px;color:rgba(255,255,255,0.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">홍길동님</div>
+          <div id="sidebarRole" style="font-size:10px;color:rgba(255,255,255,0.4);">멤버 · 프로필 설정</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="mobile-tabs">
+      <button class="mobile-tab active" onclick="goPage('plan',this)">📖 계획</button>
+      <button class="mobile-tab" onclick="goPage('community',this)">👥 공동체</button>
+      <button class="mobile-tab" onclick="goPage('meditation',this)">✍️ 묵상</button>
+      <button class="mobile-tab" onclick="goPage('members',this)">⚙️ 멤버</button>
+      <button class="mobile-tab" onclick="goPage('profile',this)">👤 나</button>
+    </div>
+
+    <!-- ── 읽기 계획 ── -->
+    <div id="page-plan" class="page active">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+        <div class="page-title">읽기 목표</div>
+        <button class="btn-primary" style="flex:none;padding:8px 16px;font-size:13px;" onclick="goPage('newgoal',null)">+ 새 목표</button>
+      </div>
+      <div class="page-sub">진행 중인 목표와 완료된 목표를 확인해요</div>
+      <div id="goalListEl"></div>
+    </div>
+
+    <!-- ── 목표 상세 ── -->
+    <div id="page-goaldetail" class="page">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+        <button onclick="goPage('plan',null)" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-sub);">←</button>
+        <div class="page-title" id="detailTitle"></div>
+        <span id="detailStatusBadge" class="goal-status" style="margin-left:4px;"></span>
+      </div>
+      <div class="page-sub" id="detailSub"></div>
+
+      <div class="grid3" style="margin-bottom:14px;">
+        <div class="stat"><div class="stat-num" id="detailMyDone">0</div><div class="stat-label">내가 읽은 장</div></div>
+        <div class="stat"><div class="stat-num" id="detailMyPct">0%</div><div class="stat-label">나의 달성률</div></div>
+        <div class="stat"><div class="stat-num" id="detailGroupPct">0%</div><div class="stat-label">소그룹 평균</div></div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div class="card-title" style="margin:0;">나의 읽기 기록</div>
+          <span style="font-size:12px;color:var(--text-sub);" id="detailChapterCount"></span>
+        </div>
+        <div class="progress-bar" style="margin-bottom:14px;"><div class="progress-fill" id="detailMyBar" style="width:0%"></div></div>
+        <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px;">읽은 장을 클릭하세요</div>
+        <div id="detailChapterGrid" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+        <!-- 개인 달성 버튼 (멤버용, 100% 달성 시) -->
+        <div id="personalDoneBtn" style="margin-top:14px;display:none;">
+          <button class="btn-primary" style="width:100%;background:var(--green);" onclick="markPersonalDone()">🎉 나 다 읽었어요!</button>
+        </div>
+        <!-- 리더 마감 버튼 -->
+        <div id="detailCompleteBtn" style="margin-top:8px;display:none;">
+          <button class="btn-primary" style="width:100%;background:#5a4a99;font-size:13px;" onclick="closeGoal()">🔒 목표 마감하기 (리더 전용)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">소그룹 달성 현황</div>
+        <div id="detailGroupList"></div>
+      </div>
+    </div>
+
+    <!-- ── 새 목표 설정 ── -->
+    <div id="page-newgoal" class="page">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+        <button onclick="goPage('plan',null)" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-sub);">←</button>
+        <div class="page-title">새 읽기 목표</div>
+      </div>
+      <div class="page-sub">함께 읽을 성경책을 골라보세요</div>
+      <div class="card" style="border:2px solid var(--blue);">
+        <div style="margin-bottom:16px;">
+          <div style="font-size:12px;color:var(--text-sub);margin-bottom:5px;">목표 제목 (선택)</div>
+          <input type="text" id="goalTitle" placeholder="예: 4월 잠언 통독, 부활절 특별 읽기…" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);">
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px;font-weight:500;">구약</div>
+          <div id="otBooks" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;"></div>
+          <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px;font-weight:500;">신약</div>
+          <div id="ntBooks" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+        </div>
+        <div id="selectedBookInfo" style="display:none;background:var(--blue-light);border-radius:var(--radius-sm);padding:12px 14px;margin:14px 0;">
+          <div style="font-size:13px;color:var(--blue-text);font-weight:600;" id="selectedBookName"></div>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px;" id="selectedBookChapters"></div>
+        </div>
+        <button class="btn-primary" style="width:100%;padding:11px;" onclick="createGoal()">이 목표로 시작하기</button>
+      </div>
+    </div>
+
+    <!-- ── 공동체 현황 ── -->
+    <div id="page-community" class="page">
+      <div class="page-title">공동체 현황</div>
+      <div class="page-sub">이번 주 읽기 진행 · 소그룹 평균</div>
+      <div class="grid2" style="margin-bottom:14px;">
+        <div class="stat"><div class="stat-num" id="communityCount">5</div><div class="stat-label">소그룹 인원</div></div>
+        <div class="stat"><div class="stat-num" id="communityAvg">—</div><div class="stat-label">진행 중 목표 평균</div></div>
+      </div>
+      <div class="card"><div class="card-title">멤버별 현황</div><div id="communityList"></div></div>
+    </div>
+
+    <!-- ── 묵상 나눔 ── -->
+    <div id="page-meditation" class="page">
+      <div class="page-title">묵상 나눔</div>
+      <div class="page-sub">말씀을 통해 받은 은혜를 나눠요</div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">오늘 묵상 작성하기</div>
+        <div class="verse-box"><div class="verse-ref">오늘의 말씀</div><div class="verse-text" id="medVerseText">읽기 목표를 설정하면 오늘의 말씀이 표시돼요</div></div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:12px;color:var(--text-sub);margin-bottom:6px;">묵상 초점</div>
+          <div>
+            <span class="chip" onclick="selectChip(this)">은혜받은 부분</span>
+            <span class="chip" onclick="selectChip(this)">삶에 적용할 점</span>
+            <span class="chip" onclick="selectChip(this)">깨달음과 기도</span>
+            <span class="chip" onclick="selectChip(this)">질문과 고민</span>
+          </div>
+        </div>
+        <textarea id="medInput" placeholder="오늘 말씀에서 느낀 점을 자유롭게 적어보세요…" style="margin-bottom:10px;"></textarea>
+        <div class="ai-box" style="margin-bottom:10px;">
+          <div class="ai-label"><div class="ai-dot"></div> AI 묵상 도우미</div>
+          <div id="aiResult" style="font-size:12px;color:var(--text-hint);">메모를 입력하고 'AI 도움받기'를 눌러보세요.</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-outline" onclick="getAiHelp()">AI 도움받기</button>
+          <button class="btn-primary" onclick="postMed()">공동체에 나누기</button>
+        </div>
+      </div>
+      <div id="medFeed"></div>
+    </div>
+
+    <!-- ── 멤버 관리 ── -->
+    <div id="page-members" class="page">
+      <div class="page-title">멤버 관리</div>
+      <div class="page-sub" id="memberCountSub">현재 5명</div>
+      <div class="card">
+        <div class="search-add-row">
+          <input type="text" id="memberSearch" placeholder="이름으로 검색…" oninput="filterMembers()">
+          <button class="btn-add" onclick="toggleAddForm()">+ 추가</button>
+        </div>
+        <div class="add-form-card" id="addFormCard">
+          <div style="font-size:12px;font-weight:600;color:var(--blue);margin-bottom:10px;">새 멤버 추가</div>
+          <input type="text" id="newName" placeholder="이름 (예: 홍길동)">
+          <select id="newRole"><option value="member">일반 멤버</option><option value="leader">리더</option></select>
+          <div class="btn-row">
+            <button class="btn-outline" onclick="toggleAddForm()">취소</button>
+            <button class="btn-primary" onclick="addMember()">추가하기</button>
+          </div>
+        </div>
+        <div id="memberListEl"></div>
+        <div id="memberEmpty" style="display:none;text-align:center;padding:20px;font-size:13px;color:var(--text-hint);">검색 결과가 없어요.</div>
+      </div>
+    </div>
+
+    <!-- ── 프로필 ── -->
+    <div id="page-profile" class="page">
+      <div class="page-title">내 프로필</div>
+      <div class="page-sub">이름과 사진을 설정해요</div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">프로필 사진</div>
+        <div style="display:flex;align-items:center;gap:20px;">
+          <div style="position:relative;width:80px;height:80px;flex-shrink:0;">
+            <div id="profileAvatarBig" style="width:80px;height:80px;border-radius:50%;background:var(--blue-light);color:var(--blue-text);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;overflow:hidden;">나</div>
+            <img id="profileImgBig" src="" alt="" style="display:none;width:80px;height:80px;border-radius:50%;object-fit:cover;position:absolute;top:0;left:0;">
+          </div>
+          <div style="flex:1;">
+            <div style="font-size:13px;color:var(--text-sub);margin-bottom:10px;line-height:1.6;">사진을 업로드하거나<br>이름 이니셜 아바타를 사용해요</div>
+            <div style="display:flex;gap:8px;">
+              <label style="flex:1;padding:8px;border-radius:var(--radius-sm);border:1px solid var(--blue);color:var(--blue);font-size:12px;font-weight:500;text-align:center;cursor:pointer;">사진 업로드<input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)"></label>
+              <button class="btn-outline" style="flex:1;padding:8px;font-size:12px;" onclick="removePhoto()">이니셜로 변경</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">기본 정보</div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px;color:var(--text-sub);margin-bottom:5px;">이름</div>
+          <input type="text" id="profileName" placeholder="이름을 입력하세요" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);">
+        </div>
+        <div style="margin-bottom:16px;">
+          <div style="font-size:11px;color:var(--text-sub);margin-bottom:5px;">한 줄 소개 (선택)</div>
+          <input type="text" id="profileBio" placeholder="예: 말씀으로 하루를 시작합니다 🙏" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);">
+        </div>
+        <button class="btn-primary" style="width:100%;padding:11px;" onclick="saveProfile()">저장하기</button>
+      </div>
+      <div class="card">
+        <div class="card-title">미리보기</div>
+        <div style="display:flex;align-items:center;gap:12px;padding:8px 0;">
+          <div style="position:relative;width:44px;height:44px;flex-shrink:0;">
+            <div id="profileAvatarPreview" style="width:44px;height:44px;border-radius:50%;background:var(--blue-light);color:var(--blue-text);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;">나</div>
+            <img id="profileImgPreview" src="" alt="" style="display:none;width:44px;height:44px;border-radius:50%;object-fit:cover;position:absolute;top:0;left:0;">
+          </div>
+          <div>
+            <div style="font-size:15px;font-weight:500;color:var(--text);" id="profilePreviewName">홍길동 (나)</div>
+            <div style="font-size:12px;color:var(--text-sub);margin-top:2px;" id="profilePreviewBio">소그룹 멤버</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Firebase 설정 ── -->
+    <div id="page-settings" class="page">
+      <div class="page-title">Firebase 설정</div>
+      <div class="page-sub">연결하면 모든 멤버가 실시간으로 데이터를 공유해요</div>
+
+      <div id="fbConnectedBanner" class="fb-connected" style="display:none;">
+        <div class="fb-dot"></div> Firebase 연결됨 · 실시간 동기화 중
+      </div>
+
+      <div class="fb-connected" id="fbAlwaysConnected">
+        <div class="fb-dot"></div> Firebase 연결됨 · 실시간 동기화 중
+      </div>
+      <div class="fb-notice">
+        실시간 데이터베이스가 연결되어 있어요.<br>
+        멤버가 장을 체크하거나 묵상을 올리면 <strong>모두에게 즉시 반영</strong>돼요.
+      </div>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-title">연결 방법 (3단계)</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--blue);color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">1</div>
+            <div>
+              <div style="font-size:13px;font-weight:500;margin-bottom:3px;">Firebase 프로젝트 만들기</div>
+              <div style="font-size:12px;color:var(--text-sub);line-height:1.6;">
+                <a href="https://console.firebase.google.com" target="_blank" style="color:var(--blue);">console.firebase.google.com</a> 접속 →<br>
+                "프로젝트 만들기" → 프로젝트 이름 입력 (예: bible-group) → 생성
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--blue);color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">2</div>
+            <div>
+              <div style="font-size:13px;font-weight:500;margin-bottom:3px;">Realtime Database 활성화</div>
+              <div style="font-size:12px;color:var(--text-sub);line-height:1.6;">
+                왼쪽 메뉴 "빌드" → "Realtime Database" → "데이터베이스 만들기"<br>
+                → 테스트 모드 선택 → 완료
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:24px;height:24px;border-radius:50%;background:var(--blue);color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;">3</div>
+            <div>
+              <div style="font-size:13px;font-weight:500;margin-bottom:3px;">아래에 Database URL 입력</div>
+              <div style="font-size:12px;color:var(--text-sub);line-height:1.6;">
+                Realtime Database 화면에서 URL 복사<br>
+                (예: https://bible-group-xxxxx-default-rtdb.firebaseio.com)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Database URL 입력</div>
+        <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);margin-bottom:10px;">
+        <div style="font-size:12px;color:var(--text-sub);margin-bottom:14px;">입력 후 저장하면 모든 데이터가 Firebase에 저장되고 링크를 공유하면 실시간 동기화돼요.</div>
+        <div class="btn-row">
+          <button class="btn-outline" id="fbDisconnectBtn" onclick="disconnectFirebase()" style="display:none;">연결 해제</button>
+          <button class="btn-primary" onclick="connectFirebase()">저장 및 연결</button>
+        </div>
+        <div id="fbTestResult" style="margin-top:10px;font-size:12px;"></div>
+      </div>
+
+      <div class="card" style="border:1px solid var(--red-light);margin-top:14px;">
+        <div class="card-title" style="color:var(--red);">위험 구역</div>
+        <div style="font-size:13px;color:var(--text-sub);margin-bottom:14px;line-height:1.6;">앱을 초기화하고 온보딩 화면으로 돌아가요.<br>로컬 데이터가 모두 삭제돼요. Firebase 데이터는 유지됩니다.</div>
+        <button onclick="resetApp()" style="padding:9px 18px;border-radius:var(--radius-sm);border:1px solid var(--red);background:var(--red-light);color:var(--red);font-size:13px;cursor:pointer;font-family:inherit;">앱 초기화 (온보딩으로)</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- 삭제 확인 모달 -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <h3 id="modalTitle">멤버를 삭제할까요?</h3>
+    <p id="modalDesc">삭제하면 해당 멤버의 기록이 공동체에서 보이지 않아요.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel-modal" onclick="cancelRemove()">취소</button>
+      <button class="btn-delete" onclick="confirmRemove()">삭제하기</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ────────────────────────────────────────
+   데이터
+──────────────────────────────────────── */
+const COLORS=[{bg:'#E8EEF7',color:'#0C447C'},{bg:'#E8F5E9',color:'#1B5E20'},{bg:'#FFF3E0',color:'#E65100'},{bg:'#F3E5F5',color:'#6A1B9A'},{bg:'#FCE4EC',color:'#880E4F'},{bg:'#E0F2F1',color:'#004D40'}];
+
+let groupName = '우리 소그룹 성경읽기';
+
+let members=[
+  {id:1,name:'김목사님',role:'leader',initials:'김목',streak:12},
+  {id:2,name:'박집사님',role:'member',initials:'박집',streak:8},
+  {id:3,name:'이권사님',role:'member',initials:'이권',streak:5},
+  {id:4,name:'최성도님',role:'member',initials:'최성',streak:0},
+  {id:5,name:'홍길동 (나)',role:'member',initials:'나',streak:7},
+];
+let nextMemberId=6, pendingRemoveId=null, selectedChip='';
+const MY_ID=5; // 기본값, 런타임에 _myId로 오버라이드됨
+function getMyId(){ return window._myId || MY_ID; }
+function amILeader(){ return members.find(m=>m.id===getMyId())?.role==='leader'; }
+
+// 목표 목록: [{id, title, book, chapters, status:'active'|'done', memberRead:{멤버id:[bool,...]}, createdAt}]
+let goals=[];
+let currentGoalId=null;
+let selectedBook=null;
+
+const meditations=[
+  {id:1,verse:'마태복음 6:33',authorName:'박집사님',authorInitials:'박집',colorIdx:1,time:'오늘 오전 7:12',body:'오늘 말씀을 읽으며 내가 얼마나 먼저 하나님 나라를 구하고 있는지 돌아보게 됐어요.',comments:[{name:'김목사님',text:'은혜로운 나눔 감사해요 🙏'},{name:'이권사님',text:'아멘! 함께 기도해요'}]},
+  {id:2,verse:'마태복음 5:16',authorName:'이권사님',authorInitials:'이권',colorIdx:2,time:'어제 오후 9:30',body:'작은 친절, 따뜻한 말 한마디가 빛을 비추는 것임을 깨달았어요.',comments:[{name:'최성도님',text:'도전받았습니다!'}]},
+];
+
+let profile={name:'홍길동 (나)',bio:'',photoUrl:''};
+
+/* Firebase */
+let fbUrl='https://bible-group-6e1ca-default-rtdb.firebaseio.com', fbConnected=true;
+
+/* ────────────────────────────────────────
+   성경 데이터
+──────────────────────────────────────── */
+const BIBLE={
+  OT:[{name:'창세기',c:50},{name:'출애굽기',c:40},{name:'레위기',c:27},{name:'민수기',c:36},{name:'신명기',c:34},{name:'여호수아',c:24},{name:'사사기',c:21},{name:'룻기',c:4},{name:'사무엘상',c:31},{name:'사무엘하',c:24},{name:'열왕기상',c:22},{name:'열왕기하',c:25},{name:'역대상',c:29},{name:'역대하',c:36},{name:'에스라',c:10},{name:'느헤미야',c:13},{name:'에스더',c:10},{name:'욥기',c:42},{name:'시편',c:150},{name:'잠언',c:31},{name:'전도서',c:12},{name:'아가',c:8},{name:'이사야',c:66},{name:'예레미야',c:52},{name:'예레미야애가',c:5},{name:'에스겔',c:48},{name:'다니엘',c:12},{name:'호세아',c:14},{name:'요엘',c:3},{name:'아모스',c:9},{name:'오바댜',c:1},{name:'요나',c:4},{name:'미가',c:7},{name:'나훔',c:3},{name:'하박국',c:3},{name:'스바냐',c:3},{name:'학개',c:2},{name:'스가랴',c:14},{name:'말라기',c:4}],
+  NT:[{name:'마태복음',c:28},{name:'마가복음',c:16},{name:'누가복음',c:24},{name:'요한복음',c:21},{name:'사도행전',c:28},{name:'로마서',c:16},{name:'고린도전서',c:16},{name:'고린도후서',c:13},{name:'갈라디아서',c:6},{name:'에베소서',c:6},{name:'빌립보서',c:4},{name:'골로새서',c:4},{name:'데살로니가전서',c:5},{name:'데살로니가후서',c:3},{name:'디모데전서',c:6},{name:'디모데후서',c:4},{name:'디도서',c:3},{name:'빌레몬서',c:1},{name:'히브리서',c:13},{name:'야고보서',c:5},{name:'베드로전서',c:5},{name:'베드로후서',c:3},{name:'요한일서',c:5},{name:'요한이서',c:1},{name:'요한삼서',c:1},{name:'유다서',c:1},{name:'요한계시록',c:22}]
+};
+
+/* ────────────────────────────────────────
+   유틸
+──────────────────────────────────────── */
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+function goPage(name,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item,.mobile-tab').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(name==='plan') renderGoalList();
+  if(name==='community') renderCommunity();
+  if(name==='meditation') renderMedFeed();
+  if(name==='members') renderMembers(members);
+  if(name==='profile') renderProfile();
+  if(name==='settings'){
+    if(!amILeader()){showToast('리더만 접근할 수 있어요.');return;}
+    renderSettings();
+  }
+  if(name==='newgoal') resetBookPicker();
+}
+
+/* ────────────────────────────────────────
+   소그룹 이름 수정
+──────────────────────────────────────── */
+function editGroupName(){
+  const h1=document.getElementById('groupNameDisplay');
+  const current=groupName;
+  h1.innerHTML=`<input class="inline-edit" id="groupNameInput" value="${current}" style="font-size:13px;font-weight:700;">`;
+  const inp=document.getElementById('groupNameInput');
+  inp.focus(); inp.select();
+  function save(){
+    const v=inp.value.trim()||current;
+    groupName=v;
+    document.title=v;
+    h1.textContent=v;
+    fbSave('groupName',v);
+    showToast('소그룹 이름이 저장됐어요!');
+  }
+  inp.addEventListener('blur',save);
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter') inp.blur();});
+}
+
+/* ────────────────────────────────────────
+   목표 목록
+──────────────────────────────────────── */
+function renderGoalList(){
+  const el=document.getElementById('goalListEl');
+  if(!goals.length){
+    el.innerHTML=`<div class="card" style="text-align:center;padding:40px 20px;">
+      <div style="font-size:36px;margin-bottom:12px;">📖</div>
+      <div style="font-size:15px;font-weight:500;margin-bottom:8px;">아직 읽기 목표가 없어요</div>
+      <div style="font-size:13px;color:var(--text-sub);margin-bottom:20px;">+ 새 목표 버튼을 눌러 시작해요</div>
+    </div>`;
+    return;
+  }
+  const active=goals.filter(g=>g.status==='active');
+  const done=goals.filter(g=>g.status==='done');
+  let html='';
+  if(active.length){
+    html+=`<div style="font-size:12px;font-weight:500;color:var(--text-sub);margin-bottom:8px;text-transform:uppercase;letter-spacing:.6px;">진행 중</div>`;
+    html+=active.map(g=>goalCardHTML(g)).join('');
+  }
+  if(done.length){
+    html+=`<div style="font-size:12px;font-weight:500;color:var(--text-sub);margin:16px 0 8px;text-transform:uppercase;letter-spacing:.6px;">완료된 목표</div>`;
+    html+=done.map(g=>goalCardHTML(g)).join('');
+  }
+  el.innerHTML=html;
+}
+
+function goalCardHTML(g){
+  const myRead=g.memberRead[getMyId()]||Array(g.chapters).fill(false);
+  const done=myRead.filter(Boolean).length;
+  const pct=Math.round(done/g.chapters*100);
+  const isActive=g.status==='active';
+  return `<div class="goal-card ${isActive?'active-goal':'done-goal'}" style="position:relative;">
+    <div onclick="openGoal(${g.id})">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="font-size:15px;font-weight:600;color:var(--text);">${g.title}</div>
+        <span class="goal-status ${isActive?'status-active':'status-done'}">${isActive?'진행 중':'완료'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:10px;">${g.book} · 총 ${g.chapters}장 · ${g.createdAt}</div>
+      <div class="progress-bar"><div class="progress-fill ${!isActive?'green':''}" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:var(--text-sub);margin-top:5px;">내 달성률 ${pct}% · ${done}/${g.chapters}장</div>
+    </div>
+    ${amILeader()?`<button onclick="event.stopPropagation();deleteGoal(${g.id})" style="position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:14px;color:var(--text-hint);display:flex;align-items:center;justify-content:center;" title="목표 삭제">✕</button>`:''}
+  </div>`;
+}
+
+function openGoal(id){
+  currentGoalId=id;
+  renderGoalDetail();
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-goaldetail').classList.add('active');
+}
+
+function renderGoalDetail(){
+  const g=goals.find(x=>x.id===currentGoalId);
+  if(!g) return;
+  const myRead=g.memberRead[getMyId()]||Array(g.chapters).fill(false);
+  const myDone=myRead.filter(Boolean).length;
+  const myPct=Math.round(myDone/g.chapters*100);
+  let totalPct=0;
+  members.forEach(m=>{const r=g.memberRead[m.id]||[];totalPct+=Math.round(r.filter(Boolean).length/g.chapters*100);});
+  const avgPct=Math.round(totalPct/members.length);
+
+  document.getElementById('detailTitle').textContent=g.title;
+  const badge=document.getElementById('detailStatusBadge');
+  badge.textContent=g.status==='active'?'진행 중':'완료';
+  badge.className='goal-status '+(g.status==='active'?'status-active':'status-done');
+  document.getElementById('detailSub').textContent=`${g.book} · 총 ${g.chapters}장 · ${g.createdAt}`;
+  document.getElementById('detailMyDone').textContent=myDone;
+  document.getElementById('detailMyPct').textContent=myPct+'%';
+  document.getElementById('detailGroupPct').textContent=avgPct+'%';
+  document.getElementById('detailChapterCount').textContent=`${myDone}/${g.chapters}장`;
+  document.getElementById('detailMyBar').style.width=myPct+'%';
+
+  // 장 그리드
+  document.getElementById('detailChapterGrid').innerHTML=myRead.map((done,i)=>`
+    <div onclick="toggleChapter(${i})" style="width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;cursor:pointer;border:1px solid ${done?'var(--blue)':'var(--border)'};background:${done?'var(--blue)':'var(--surface)'};color:${done?'white':'var(--text-sub)'};transition:all .15s;">${i+1}</div>`).join('');
+
+  // 개인 달성 버튼: 100% 달성 & 아직 개인 완료 안 함 & 목표 진행중
+  const myDoneFlag = g.memberDone && g.memberDone[getMyId()];
+  const personalBtn = document.getElementById('personalDoneBtn');
+  personalBtn.style.display = (!myDoneFlag && myPct===100 && g.status==='active') ? 'block' : 'none';
+  if(myDoneFlag) {
+    // 이미 완료한 경우 배지로 표시
+    personalBtn.style.display = 'none';
+  }
+
+  // 리더 마감 버튼: 리더 & 목표 활성 상태
+  const completeBtn = document.getElementById('detailCompleteBtn');
+  completeBtn.style.display = (amILeader() && g.status==='active') ? 'block' : 'none';
+
+  // 소그룹 현황
+  document.getElementById('detailGroupList').innerHTML=members.map(m=>{
+    const r=g.memberRead[m.id]||[];
+    const d=r.filter(Boolean).length;
+    const p=Math.round(d/g.chapters*100);
+    const c=COLORS[m.id%COLORS.length];
+    const personalDone = g.memberDone && g.memberDone[m.id];
+    const doneBadge = personalDone
+      ? `<span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--green-light);color:var(--green);font-weight:500;white-space:nowrap;">완독 ✓</span>`
+      : '';
+    return `<div class="member-row">
+      <div class="avatar" style="background:${c.bg};color:${c.color};">${m.initials}</div>
+      <div class="member-info">
+        <div class="member-name" style="display:flex;align-items:center;gap:6px;">${m.name}${doneBadge}</div>
+        <div class="member-prog">${d}/${g.chapters}장</div>
+        <div class="mini-bar-wrap"><div class="mini-bar" style="width:${p}%"></div></div>
+      </div>
+      <div style="font-size:13px;font-weight:500;color:var(--blue);min-width:36px;text-align:right;">${p}%</div>
+    </div>`;
+  }).join('');
+
+  // 묵상 말씀 업데이트
+  document.getElementById('medVerseText').textContent=g.book+' 통독 중';
+}
+
+function toggleChapter(idx){
+  const g=goals.find(x=>x.id===currentGoalId);
+  if(!g) return;
+  // 목표가 닫혀도 개인 체크는 계속 가능
+  if(!g.memberRead[getMyId()]) g.memberRead[getMyId()]=Array(g.chapters).fill(false);
+  g.memberRead[getMyId()][idx]=!g.memberRead[getMyId()][idx];
+  renderGoalDetail();
+  fbSave('goals',goals);
+  if(g.memberRead[getMyId()][idx]) showToast(`${g.book} ${idx+1}장 읽기 완료!`);
+}
+
+// 개인 달성 표시 (멤버용)
+function markPersonalDone(){
+  const g=goals.find(x=>x.id===currentGoalId);
+  if(!g) return;
+  if(!g.memberDone) g.memberDone={};
+  g.memberDone[getMyId()]=true;
+  document.getElementById('personalDoneBtn').style.display='none';
+  renderGoalDetail();
+  fbSave('goals',goals);
+  showToast('🎉 다 읽으셨어요! 정말 수고하셨습니다!');
+}
+
+// 목표 삭제 (리더 전용)
+function deleteGoal(id){
+  const g=goals.find(x=>x.id===id);
+  if(!g||!amILeader()) return;
+  if(!confirm(`'${g.title}' 목표를 삭제할까요?\n삭제하면 모든 읽기 기록이 사라져요.`)) return;
+  goals=goals.filter(x=>x.id!==id);
+  fbSave('goals',goals);
+  renderGoalList();
+  showToast('목표가 삭제됐어요.');
+}
+
+// 목표 마감 (리더 전용) - 닫혀도 개인 체크는 계속 가능
+function closeGoal(){
+  const g=goals.find(x=>x.id===currentGoalId);
+  if(!g||!amILeader()) return;
+  if(!confirm(`'${g.title}' 목표를 마감할까요?\n마감 후에도 멤버들은 계속 읽기 체크를 할 수 있어요.`)) return;
+  g.status='done';
+  renderGoalDetail();
+  fbSave('goals',goals);
+  showToast('목표가 마감됐어요. 멤버들은 계속 읽기를 이어갈 수 있어요.');
+}
+
+/* ────────────────────────────────────────
+   새 목표 만들기
+──────────────────────────────────────── */
+function initBookButtons(){
+  function makeBtn(b,type){
+    const btn=document.createElement('button');
+    btn.textContent=b.name;
+    btn.style.cssText='font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text-sub);cursor:pointer;font-family:inherit;transition:all .15s;';
+    btn.onclick=()=>selectBook(b,btn);
+    document.getElementById(type+'Books').appendChild(btn);
+  }
+  BIBLE.OT.forEach(b=>makeBtn(b,'ot'));
+  BIBLE.NT.forEach(b=>makeBtn(b,'nt'));
+}
+
+function resetBookPicker(){
+  selectedBook=null;
+  document.querySelectorAll('#otBooks button,#ntBooks button').forEach(btn=>{
+    btn.style.background='var(--surface)';btn.style.color='var(--text-sub)';
+    btn.style.borderColor='var(--border)';btn.style.fontWeight='400';
+  });
+  document.getElementById('goalTitle').value='';
+  document.getElementById('selectedBookInfo').style.display='none';
+}
+
+function selectBook(b,btn){
+  selectedBook=b;
+  document.querySelectorAll('#otBooks button,#ntBooks button').forEach(el=>{
+    el.style.background='var(--surface)';el.style.color='var(--text-sub)';
+    el.style.borderColor='var(--border)';el.style.fontWeight='400';
+  });
+  btn.style.background='var(--blue)';btn.style.color='white';
+  btn.style.borderColor='var(--blue)';btn.style.fontWeight='500';
+  document.getElementById('selectedBookInfo').style.display='block';
+  document.getElementById('selectedBookName').textContent=b.name+' 선택됨';
+  document.getElementById('selectedBookChapters').textContent=`총 ${b.c}장 · 각 멤버가 장별로 체크해요`;
+}
+
+function createGoal(){
+  if(!selectedBook){showToast('성경책을 먼저 선택해 주세요.');return;}
+  const title=document.getElementById('goalTitle').value.trim()||selectedBook.name+' 통독';
+  const memberRead={};
+  members.forEach(m=>{
+    const arr=Array(selectedBook.c).fill(false);
+    // 샘플 진행률 (데모용)
+    const sampleDone=m.id===1?Math.floor(selectedBook.c*.7):m.id===5?Math.floor(selectedBook.c*.4):Math.floor(Math.random()*selectedBook.c*.6);
+    for(let i=0;i<sampleDone;i++) arr[i]=true;
+    memberRead[m.id]=arr;
+  });
+  const now=new Date();
+  const dateStr=`${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}`;
+  const newGoal={id:Date.now(),title,book:selectedBook.name,chapters:selectedBook.c,status:'active',memberRead,createdAt:dateStr};
+  goals.unshift(newGoal);
+  fbSave('goals',goals);
+  showToast(`'${title}' 목표가 시작됐어요!`);
+  openGoal(newGoal.id);
+}
+
+/* ────────────────────────────────────────
+   공동체
+──────────────────────────────────────── */
+function renderCommunity(){
+  document.getElementById('communityCount').textContent=members.length;
+  const activeGoals=goals.filter(g=>g.status==='active');
+  let avgHtml='—';
+  if(activeGoals.length){
+    let sum=0,cnt=0;
+    members.forEach(m=>{activeGoals.forEach(g=>{const r=g.memberRead[m.id]||[];sum+=Math.round(r.filter(Boolean).length/g.chapters*100);cnt++;});});
+    avgHtml=Math.round(sum/cnt)+'%';
+  }
+  document.getElementById('communityAvg').textContent=avgHtml;
+  document.getElementById('communityList').innerHTML=members.map(m=>{
+    const c=COLORS[m.id%COLORS.length];
+    const activeGoalLines=activeGoals.map(g=>{
+      const r=g.memberRead[m.id]||[];
+      const done=r.filter(Boolean).length;
+      const pct=Math.round(done/g.chapters*100);
+      return `<div style="margin-top:4px;"><span style="font-size:11px;color:var(--text-sub);">${g.book}</span> <span style="font-size:11px;font-weight:500;color:var(--blue);">${pct}%</span>
+        <div class="mini-bar-wrap" style="width:100px;"><div class="mini-bar" style="width:${pct}%"></div></div></div>`;
+    }).join('');
+    return `<div class="member-row">
+      <div class="avatar" style="background:${c.bg};color:${c.color};">${m.initials}</div>
+      <div class="member-info">
+        <div class="member-name">${m.name}<span class="role-badge ${m.role==='leader'?'role-leader':'role-member'}">${m.role==='leader'?'리더':'멤버'}</span></div>
+        ${activeGoalLines||'<div style="font-size:12px;color:var(--text-hint);">진행 중인 목표 없음</div>'}
+      </div>
+      ${m.streak>0?`<span class="streak">🔥 ${m.streak}일</span>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* ────────────────────────────────────────
+   묵상 나눔
+──────────────────────────────────────── */
+function selectChip(el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');selectedChip=el.textContent;}
+
+async function getAiHelp(){
+  const text=document.getElementById('medInput').value.trim();
+  const resultEl=document.getElementById('aiResult');
+  if(!text){showToast('먼저 묵상 메모를 입력해 주세요.');return;}
+  resultEl.style.color='var(--text-sub)';resultEl.style.fontFamily="'Noto Sans KR',sans-serif";
+  resultEl.innerHTML='<div class="dots"><span></span><span></span><span></span></div> 묵상 글을 다듬는 중...';
+  const hint=selectedChip?`(초점: ${selectedChip})`:'';
+  const prompt=`당신은 기독교 소그룹 성경 묵상 나눔을 돕는 조력자입니다. 사용자가 작성한 짧은 묵상 메모를 받아서, 공동체와 나눌 수 있는 따뜻하고 진솔한 묵상 나눔 글로 다듬어 주세요. 사용자 메모: ${text} ${hint}. 2~4문장으로 자연스럽고 따뜻하게 작성해 주세요. 결과 글만 출력하고 설명은 넣지 마세요.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
+    const data=await res.json();
+    const out=data.content?.map(b=>b.text||'').join('')||'응답을 받지 못했어요.';
+    resultEl.style.fontFamily="'Noto Serif KR',serif";resultEl.style.color='var(--blue-text)';
+    resultEl.textContent=out.trim();
+    document.getElementById('medInput').value=out.trim();
+  }catch(e){resultEl.style.color='var(--red)';resultEl.textContent='오류가 발생했어요.';}
+}
+
+function postMed(){
+  const text=document.getElementById('medInput').value.trim();
+  if(!text){showToast('내용을 입력해 주세요.');return;}
+  const activeGoal=goals.find(g=>g.status==='active');
+  const verse=activeGoal?activeGoal.book+' 통독':'오늘의 묵상';
+  meditations.unshift({id:Date.now(),verse,authorName:profile.name,authorInitials:profile.name.slice(0,2),colorIdx:0,time:'방금',body:text,comments:[]});
+  document.getElementById('medInput').value='';
+  document.getElementById('aiResult').textContent="메모를 입력하고 'AI 도움받기'를 눌러보세요.";
+  document.getElementById('aiResult').style.color='var(--text-hint)';
+  document.getElementById('aiResult').style.fontFamily="'Noto Sans KR',sans-serif";
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  renderMedFeed();
+  fbSave('meditations',meditations);
+  showToast('묵상이 공동체에 나눠졌어요 🙏');
+}
+
+function renderMedFeed(){
+  document.getElementById('medFeed').innerHTML=meditations.map(m=>{
+    const c=COLORS[m.colorIdx%COLORS.length];
+    return `<div class="med-card">
+      <div class="med-verse">${m.verse}</div>
+      <div class="med-author">
+        <div class="med-av" style="background:${c.bg};color:${c.color};">${m.authorInitials}</div>
+        <span class="med-name">${m.authorName}</span>
+        <span class="med-time">${m.time}</span>
+      </div>
+      <div class="med-body">${m.body}</div>
+      <div class="comment-section">
+        ${m.comments.map(cm=>`<div class="comment"><strong>${cm.name}</strong> ${cm.text}</div>`).join('')}
+        <div class="comment-input-row">
+          <input type="text" placeholder="댓글 남기기…" id="cmt-${m.id}">
+          <button class="btn-sm" onclick="addComment(${m.id})">전송</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addComment(id){
+  const input=document.getElementById('cmt-'+id);
+  const text=input.value.trim();
+  if(!text) return;
+  const m=meditations.find(x=>x.id===id);
+  if(m){m.comments.push({name:profile.name,text});renderMedFeed();}
+}
+
+/* ────────────────────────────────────────
+   멤버 관리
+──────────────────────────────────────── */
+function renderMembers(list){
+  document.getElementById('memberCountSub').textContent=`현재 ${members.length}명`;
+  const el=document.getElementById('memberListEl');
+  const empty=document.getElementById('memberEmpty');
+  if(!list.length){el.innerHTML='';empty.style.display='block';return;}
+  empty.style.display='none';
+  el.innerHTML=list.map(m=>{
+    const c=COLORS[m.id%COLORS.length];
+    return `<div class="member-row">
+      <div class="avatar" style="background:${c.bg};color:${c.color};">${m.initials}</div>
+      <div class="member-info">
+        <div class="member-name">${m.name}<span class="role-badge ${m.role==='leader'?'role-leader':'role-member'}">${m.role==='leader'?'리더':'멤버'}</span></div>
+        <div class="member-prog">${m.role==='leader'?'소그룹 리더':'소그룹 멤버'}</div>
+      </div>
+      <div style="display:flex;gap:5px;">
+        <button class="icon-btn" onclick="toggleRole(${m.id})">⇄</button>
+        <button class="icon-btn del" onclick="askRemove(${m.id},'${m.name}')">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterMembers(){const q=document.getElementById('memberSearch').value.trim().toLowerCase();renderMembers(q?members.filter(m=>m.name.toLowerCase().includes(q)):members);}
+function toggleAddForm(){const f=document.getElementById('addFormCard');f.classList.toggle('open');if(f.classList.contains('open'))document.getElementById('newName').focus();else{document.getElementById('newName').value='';document.getElementById('newRole').value='member';}}
+function addMember(){
+  const name=document.getElementById('newName').value.trim();
+  if(!name){showToast('이름을 입력해 주세요.');return;}
+  if(members.find(m=>m.name===name)){showToast('이미 있는 이름이에요.');return;}
+  const role=document.getElementById('newRole').value;
+  members.push({id:nextMemberId,name,role,initials:name.slice(0,2),streak:0});
+  // 기존 목표에 해당 멤버 읽기 배열 추가
+  goals.forEach(g=>{if(!g.memberRead[nextMemberId])g.memberRead[nextMemberId]=Array(g.chapters).fill(false);});
+  nextMemberId++;
+  toggleAddForm();renderMembers(members);
+  fbSave('members',members);fbSave('goals',goals);
+  showToast(name+' 님이 추가됐어요.');
+}
+function toggleRole(id){const m=members.find(x=>x.id===id);if(!m)return;m.role=m.role==='leader'?'member':'leader';renderMembers(members);fbSave('members',members);showToast(m.name+' 님 역할이 변경됐어요.');}
+function askRemove(id,name){pendingRemoveId=id;document.getElementById('modalTitle').textContent=name+' 님을 삭제할까요?';document.getElementById('confirmModal').classList.add('open');}
+function cancelRemove(){pendingRemoveId=null;document.getElementById('confirmModal').classList.remove('open');}
+function confirmRemove(){const m=members.find(x=>x.id===pendingRemoveId);if(m){members=members.filter(x=>x.id!==pendingRemoveId);renderMembers(members);fbSave('members',members);showToast(m.name+' 님이 삭제됐어요.');}cancelRemove();}
+
+/* ────────────────────────────────────────
+   프로필
+──────────────────────────────────────── */
+function renderProfile(){
+  document.getElementById('profileName').value=profile.name;
+  document.getElementById('profileBio').value=profile.bio;
+  updateProfilePreviews();
+}
+function updateProfilePreviews(){
+  const initials=profile.name?profile.name.slice(0,2):'나';
+  if(profile.photoUrl){
+    ['profileAvatarBig','profileAvatarPreview'].forEach(id=>{document.getElementById(id).style.display='none';});
+    ['profileImgBig','profileImgPreview'].forEach(id=>{const el=document.getElementById(id);el.style.display='block';el.src=profile.photoUrl;});
+    document.getElementById('sidebarAv').style.cssText=`width:28px;height:28px;border-radius:50%;background-image:url(${profile.photoUrl});background-size:cover;background-position:center;`;
+    document.getElementById('sidebarAv').textContent='';
+  } else {
+    ['profileAvatarBig','profileAvatarPreview'].forEach(id=>{const el=document.getElementById(id);el.style.display='flex';el.textContent=initials;});
+    ['profileImgBig','profileImgPreview'].forEach(id=>{document.getElementById(id).style.display='none';});
+    document.getElementById('sidebarAv').style.cssText='width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;background:var(--blue-light);color:var(--blue-text);';
+    document.getElementById('sidebarAv').textContent=initials;
+  }
+  document.getElementById('profilePreviewName').textContent=profile.name||'이름 없음';
+  document.getElementById('profilePreviewBio').textContent=profile.bio||'소그룹 멤버';
+  document.getElementById('sidebarName').textContent=(profile.name||'이름 없음')+'님';
+  const roleEl=document.getElementById('sidebarRole');
+  if(roleEl) roleEl.textContent=(amILeader()?'리더':'멤버')+' · 프로필 설정';
+  const me=members.find(m=>m.id===5);
+  if(me){me.name=profile.name;me.initials=(profile.name||'나').slice(0,2);}
+}
+function handlePhotoUpload(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{profile.photoUrl=ev.target.result;updateProfilePreviews();showToast('사진이 업로드됐어요!');};reader.readAsDataURL(file);}
+function removePhoto(){profile.photoUrl='';updateProfilePreviews();showToast('이니셜 아바타로 변경됐어요.');}
+function saveProfile(){
+  const name=document.getElementById('profileName').value.trim();
+  if(!name){showToast('이름을 입력해 주세요.');return;}
+  profile.name=name;profile.bio=document.getElementById('profileBio').value.trim();
+  updateProfilePreviews();fbSave('profile',profile);showToast('프로필이 저장됐어요 🙏');
+}
+
+/* ────────────────────────────────────────
+   Firebase
+──────────────────────────────────────── */
+function renderSettings(){
+  document.getElementById('fbUrlInput').value=fbUrl;
+  document.getElementById('fbConnectedBanner').style.display=fbConnected?'flex':'none';
+  document.getElementById('fbDisconnectBtn').style.display=fbConnected?'block':'none';
+}
+
+async function connectFirebase(){
+  const url=document.getElementById('fbUrlInput').value.trim().replace(/\/$/,'');
+  if(!url||!url.startsWith('https://')){showToast('올바른 URL을 입력해 주세요.');return;}
+  const resultEl=document.getElementById('fbTestResult');
+  resultEl.style.color='var(--text-sub)';resultEl.textContent='연결 테스트 중…';
+  try{
+    const res=await fetch(`${url}/.json`);
+    if(!res.ok) throw new Error('fail');
+    fbUrl=url; fbConnected=true;
+    // fbUrl은 하드코딩됨
+    resultEl.style.color='var(--green)';resultEl.textContent='✓ 연결 성공! 이제 데이터가 실시간으로 공유돼요.';
+    document.getElementById('fbConnectedBanner').style.display='flex';
+    document.getElementById('fbDisconnectBtn').style.display='block';
+    showToast('Firebase 연결 완료!');
+    // 전체 데이터 업로드
+    await fbSave('groupName',groupName);
+    await fbSave('members',members);
+    await fbSave('goals',goals);
+    await fbSave('meditations',meditations);
+    await fbSave('profile',profile);
+    // 실시간 구독
+    startListening();
+  }catch(e){
+    resultEl.style.color='var(--red)';
+    resultEl.textContent='연결 실패. URL을 다시 확인해 주세요. (Database Rules가 테스트 모드인지 확인하세요)';
+  }
+}
+
+function resetApp(){
+  if(!confirm('앱을 초기화하고 온보딩 화면으로 돌아갈까요?\n로컬 저장 데이터가 삭제돼요.')) return;
+  localStorage.removeItem('onboarded');
+  // fbUrl은 하드코딩됨
+  localStorage.removeItem('myName');
+  location.reload();
+}
+
+function disconnectFirebase(){
+  fbUrl='';fbConnected=false;
+  // fbUrl은 하드코딩됨
+  document.getElementById('fbConnectedBanner').style.display='none';
+  document.getElementById('fbDisconnectBtn').style.display='none';
+  document.getElementById('fbTestResult').textContent='';
+  showToast('Firebase 연결이 해제됐어요.');
+  renderSettings();
+}
+
+async function fbSave(key,value){
+  if(!fbConnected||!fbUrl) return;
+  try{ await fetch(`${fbUrl}/${key}.json`,{method:'PUT',body:JSON.stringify(value)}); }catch(e){}
+}
+
+async function fbLoad(key){
+  if(!fbUrl) return null;
+  try{ const r=await fetch(`${fbUrl}/${key}.json`); return await r.json(); }catch(e){return null;}
+}
+
+function startListening(){
+  if(!fbConnected||!fbUrl) return;
+  // 5초마다 폴링으로 변경사항 감지 (실제 앱에선 SSE 스트림 사용)
+  setInterval(async()=>{
+    const remoteGoals=await fbLoad('goals');
+    if(remoteGoals&&JSON.stringify(remoteGoals)!==JSON.stringify(goals)){
+      goals=remoteGoals;
+      if(document.getElementById('page-plan').classList.contains('active')) renderGoalList();
+      if(document.getElementById('page-goaldetail').classList.contains('active')) renderGoalDetail();
+      if(document.getElementById('page-community').classList.contains('active')) renderCommunity();
+    }
+    const remoteMeds=await fbLoad('meditations');
+    if(remoteMeds&&JSON.stringify(remoteMeds)!==JSON.stringify(meditations)){
+      meditations.length=0; remoteMeds.forEach(m=>meditations.push(m));
+      if(document.getElementById('page-meditation').classList.contains('active')) renderMedFeed();
+    }
+  },5000);
+}
+
+/* ────────────────────────────────────────
+   온보딩 & 초기화
+──────────────────────────────────────── */
+let obRole = null;
+let obStep = '0';
+
+function selectRole(role) {
+  obRole = role;
+  document.getElementById('roleLeaderBtn').classList.toggle('selected', role==='leader');
+  document.getElementById('roleMemberBtn').classList.toggle('selected', role==='member');
+  // 선택하면 바로 다음 단계로
+  setTimeout(() => obNext(), 300);
+}
+
+function showObStep(id) {
+  document.querySelectorAll('.ob-step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('ob-step-'+id).classList.add('active');
+  obStep = id;
+}
+
+function obNext() {
+  if(!obRole){showToast('하나를 선택해 주세요.');return;}
+  if(obRole==='member') {
+    // Firebase 미리 연결됨 - 소그룹 이름 바로 불러오기
+    fbLoad('groupName').then(name=>{
+      if(name){ groupName=name; document.getElementById('groupNameDisplay').textContent=name; document.title=name; }
+    });
+  }
+  showObStep(obRole==='leader'?'1L':'1M');
+}
+
+function obBack() {
+  if(obStep==='1L'||obStep==='1M') showObStep('0');
+  else if(obStep==='2L') showObStep('1L');
+}
+
+function obLeaderStep1() {
+  const gname = document.getElementById('ob-groupName').value.trim();
+  if(!gname){showToast('소그룹 이름을 입력해 주세요.');return;}
+  groupName = gname;
+  document.getElementById('groupNameDisplay').textContent = gname;
+  document.title = gname;
+  showObStep('2L');
+}
+
+// obMemberConnect 제거 - URL 하드코딩됨
+
+async function obFinishLeader() {
+  const name=document.getElementById('ob-leaderName').value.trim();
+  if(!name){showToast('이름을 입력해 주세요.');return;}
+  profile.name=name; profile.bio=''; profile.photoUrl='';
+  members=[{id:1,name,role:'leader',initials:name.slice(0,2),streak:0}];
+  nextMemberId=2; window._myId=1;
+  goals=[]; meditations.length=0;
+  localStorage.setItem('onboarded','1');
+  localStorage.setItem('myName',name);
+  await fbSave('groupName',groupName);
+  await fbSave('members',members);
+  await fbSave('goals',goals);
+  await fbSave('meditations',[]);
+  launchApp();
+}
+
+async function obFinishMember() {
+  const name=document.getElementById('ob-memberName').value.trim();
+  if(!name){showToast('이름을 입력해 주세요.');return;}
+  // Firebase에서 기존 데이터 불러오기
+  if(fbConnected){
+    const remoteMembers=await fbLoad('members')||[];
+    const remoteGoals=await fbLoad('goals')||[];
+    const remoteMeds=await fbLoad('meditations')||[];
+    // 새 멤버 추가
+    const newId=remoteMembers.length ? Math.max(...remoteMembers.map(m=>m.id))+1 : 1;
+    const me={id:newId,name,role:'member',initials:name.slice(0,2),streak:0};
+    remoteMembers.push(me);
+    // 기존 목표에 새 멤버 읽기 배열 추가
+    remoteGoals.forEach(g=>{if(!g.memberRead[newId])g.memberRead[newId]=Array(g.chapters).fill(false);});
+    members=remoteMembers; goals=remoteGoals;
+    if(remoteMeds.length){meditations.length=0;remoteMeds.forEach(m=>meditations.push(m));}
+    // MY_ID를 새 멤버 ID로 업데이트
+    window._myId=newId;
+    await fbSave('members',members);
+    await fbSave('goals',goals);
+    profile.name=name;
+    await fbSave('profile_'+newId,profile);
+  } else {
+    profile.name=name;
+    members.push({id:nextMemberId,name,role:'member',initials:name.slice(0,2),streak:0});
+    nextMemberId++;
+  }
+  localStorage.setItem('onboarded','1');
+  localStorage.setItem('myName',name);
+  launchApp();
+}
+
+function launchApp(){
+  document.getElementById('onboarding').style.display='none';
+  updateProfilePreviews();
+  initBookButtons();
+  renderGoalList();
+  renderMedFeed();
+  if(fbConnected) startListening();
+}
+
+// ── 앱 시작 진입점 ──
+const isOnboarded = localStorage.getItem('onboarded');
+const savedMyName = localStorage.getItem('myName');
+
+if(isOnboarded) {
+  // 온보딩 완료 → Firebase에서 데이터 불러와서 바로 앱 진입
+  (async()=>{
+    const remoteGoals=await fbLoad('goals'); if(remoteGoals) goals=remoteGoals;
+    const remoteMembers=await fbLoad('members'); if(remoteMembers) members=remoteMembers;
+    const remoteMeds=await fbLoad('meditations'); if(remoteMeds){meditations.length=0;remoteMeds.forEach(m=>meditations.push(m));}
+    // 내 프로필 복원
+    if(savedMyName){
+      profile.name=savedMyName;
+      const myMember=members.find(m=>m.name===savedMyName);
+      if(myMember) window._myId=myMember.id;
+    }
+    const remoteGroupName=await fbLoad('groupName');
+    if(remoteGroupName){groupName=remoteGroupName;document.getElementById('groupNameDisplay').textContent=groupName;document.title=groupName;}
+    launchApp();
+    startListening();
+  })();
+} else {
+  // 온보딩 미완료 → 온보딩 화면 표시
+  initBookButtons();
+}
+</script>
+
+<!-- ── 온보딩 오버레이 ── -->
+<div id="onboarding">
+  <div class="ob-card">
+
+    <!-- STEP 0: 만들기 / 참여하기 선택 -->
+    <div class="ob-step active" id="ob-step-0">
+      <div class="ob-cross">✝</div>
+      <div class="ob-title">소그룹 성경읽기</div>
+      <div class="ob-sub">어서오세요!<br>새 소그룹을 만드시나요,<br>아니면 초대받으셨나요?</div>
+      <div class="ob-role-row">
+        <div class="ob-role-btn" id="roleLeaderBtn" onclick="selectRole('leader')">
+          <div class="ob-role-icon">✝</div>
+          <div class="ob-role-name">소그룹 만들기</div>
+          <div class="ob-role-desc">처음 시작하는<br>리더예요</div>
+        </div>
+        <div class="ob-role-btn" id="roleMemberBtn" onclick="selectRole('member')">
+          <div class="ob-role-icon">🙏</div>
+          <div class="ob-role-name">초대받아 참여</div>
+          <div class="ob-role-desc">링크를 받은<br>멤버예요</div>
+        </div>
+      </div>
+      <button class="ob-btn" onclick="obNext()">다음</button>
+    </div>
+
+    <!-- STEP 1L: 소그룹 이름 설정 -->
+    <div class="ob-step" id="ob-step-1L">
+      <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot active"></div><div class="ob-dot"></div></div>
+      <div class="ob-step-label">소그룹 만들기 1/2</div>
+      <div class="ob-title">소그룹 이름</div>
+      <div class="ob-sub">멤버들에게 보여질<br>소그룹 이름을 정해주세요</div>
+      <div class="ob-label">소그룹 이름</div>
+      <input class="ob-input" id="ob-groupName" placeholder="예: 사랑부 소그룹, 청년 2모둠…">
+      <button class="ob-btn" onclick="obLeaderStep1()">다음</button>
+      <button class="ob-btn-outline" onclick="obBack()">← 뒤로</button>
+    </div>
+
+    <!-- STEP 2L: 리더 이름 -->
+    <div class="ob-step" id="ob-step-2L">
+      <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot done"></div><div class="ob-dot active"></div></div>
+      <div class="ob-step-label">소그룹 만들기 2/2</div>
+      <div class="ob-title">내 이름을 알려주세요</div>
+      <div class="ob-sub">멤버들에게 보여질 이름이에요<br><span style="font-size:11px;color:var(--text-hint);">리더로 자동 설정돼요</span></div>
+      <div class="ob-label">이름</div>
+      <input class="ob-input" id="ob-leaderName" placeholder="예: 김목사님, 박전도사님">
+      <button class="ob-btn" onclick="obFinishLeader()">소그룹 시작하기 🎉</button>
+      <button class="ob-btn-outline" onclick="obBack()">← 뒤로</button>
+    </div>
+
+    <!-- STEP 1M: 멤버 이름 (URL 불필요 - 미리 연결됨) -->
+    <div class="ob-step" id="ob-step-1M">
+      <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot active"></div></div>
+      <div class="ob-step-label">소그룹 참여</div>
+      <div class="ob-title">내 이름을 알려주세요</div>
+      <div class="ob-sub">멤버들에게 보여질 이름이에요</div>
+      <div class="ob-label">이름</div>
+      <input class="ob-input" id="ob-memberName" placeholder="예: 홍길동, 이성도">
+      <button class="ob-btn" onclick="obFinishMember()">소그룹 참여하기 🙏</button>
+      <button class="ob-btn-outline" onclick="obBack()">← 뒤로</button>
+    </div>
+
+  </div>
+</div>
+
+</body>
+</html>
