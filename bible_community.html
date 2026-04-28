@@ -20,8 +20,8 @@ body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text
 .sidebar{width:220px;flex-shrink:0;background:var(--navy);display:flex;flex-direction:column;padding:0 0 24px;position:sticky;top:0;height:100vh;}
 .sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:12px;}
 .sidebar-logo .cross{font-size:20px;margin-bottom:5px;color:rgba(255,255,255,0.9);}
-.sidebar-logo h1{font-size:13px;font-weight:700;color:#fff;line-height:1.4;cursor:pointer;}
-.sidebar-logo h1:hover{opacity:.8;}
+.sidebar-logo h1{font-size:13px;font-weight:700;color:#fff;line-height:1.4;}
+
 .sidebar-logo p{font-size:10px;color:rgba(255,255,255,0.4);margin-top:2px;}
 .nav-item{display:flex;align-items:center;gap:10px;padding:10px 20px;margin:2px 10px;border-radius:var(--radius-sm);cursor:pointer;color:rgba(255,255,255,0.55);font-size:13px;font-weight:400;transition:all .18s;border:none;background:none;width:calc(100% - 20px);text-align:left;}
 .nav-item:hover{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.85);}
@@ -125,6 +125,9 @@ textarea:focus{outline:none;border-color:var(--blue);}
 .goal-card:hover{border-color:var(--blue);}
 .goal-card.active-goal{border:2px solid var(--blue);}
 .goal-card.done-goal{opacity:.7;}
+.goal-del-btn{opacity:0;transition:opacity .15s;}
+.goal-card:hover .goal-del-btn{opacity:1;}
+.goal-del-btn:hover{background:var(--red-light)!important;border-color:#f5a0a0!important;color:var(--red)!important;}
 .goal-status{font-size:10px;padding:2px 8px;border-radius:99px;font-weight:500;}
 .status-active{background:var(--blue-light);color:var(--blue-text);}
 .status-done{background:var(--green-light);color:var(--green);}
@@ -137,6 +140,10 @@ input[type=text].inline-edit{background:transparent;border:none;border-bottom:1.
   .mobile-tab.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:500;}
 }
 @media(min-width:701px){.mobile-tabs{display:none;}}
+
+.testament-tab{padding:6px 14px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text-sub);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;}
+.testament-tab:hover{background:var(--blue-light);border-color:var(--blue);color:var(--blue-text);}
+.testament-tab.active{background:var(--blue);border-color:var(--blue);color:white;}
 
 /* ── 온보딩 ── */
 #onboarding{position:fixed;inset:0;background:var(--bg);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;}
@@ -173,8 +180,7 @@ input[type=text].inline-edit{background:transparent;border:none;border-bottom:1.
   <aside class="sidebar">
     <div class="sidebar-logo">
       <div class="cross">✝</div>
-      <h1 id="groupNameDisplay" onclick="editGroupName()" title="클릭해서 이름 수정">우리 소그룹 성경읽기</h1>
-      <p>소그룹 이름을 클릭해 수정하세요</p>
+      <h1 id="groupNameDisplay">우리 소그룹 성경읽기</h1>
     </div>
     <button class="nav-item active" onclick="goPage('plan',this)"><span class="nav-icon">📖</span> 읽기 계획</button>
     <button class="nav-item" onclick="goPage('community',this)"><span class="nav-icon">👥</span> 공동체 현황</button>
@@ -215,8 +221,9 @@ input[type=text].inline-edit{background:transparent;border:none;border-bottom:1.
     <div id="page-goaldetail" class="page">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
         <button onclick="goPage('plan',null)" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-sub);">←</button>
-        <div class="page-title" id="detailTitle"></div>
-        <span id="detailStatusBadge" class="goal-status" style="margin-left:4px;"></span>
+        <div class="page-title" id="detailTitle" style="flex:1;"></div>
+        <span id="detailStatusBadge" class="goal-status" style="margin-right:4px;"></span>
+        <button id="editGoalBtn" onclick="openGoalEdit()" style="display:none;padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--blue);background:transparent;color:var(--blue);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;">✏ 수정</button>
       </div>
       <div class="page-sub" id="detailSub"></div>
 
@@ -260,12 +267,25 @@ input[type=text].inline-edit{background:transparent;border:none;border-bottom:1.
       <div class="card" style="border:2px solid var(--blue);">
         <div style="margin-bottom:16px;">
           <div style="font-size:12px;color:var(--text-sub);margin-bottom:5px;">목표 제목 (선택)</div>
-          <input type="text" id="goalTitle" placeholder="예: 4월 잠언 통독, 부활절 특별 읽기…" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);">
+          <input type="text" id="goalTitle" placeholder="예: 4월 잠언 통독, 부활절 특별 읽기…" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);margin-bottom:14px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <div style="font-size:12px;color:var(--text-sub);margin-bottom:5px;">시작일 (선택)</div>
+              <input type="date" id="goalStartDate" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);">
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text-sub);margin-bottom:5px;">종료일 (선택)</div>
+              <input type="date" id="goalEndDate" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);">
+            </div>
+          </div>
         </div>
         <div style="margin-bottom:10px;">
-          <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px;font-weight:500;">구약</div>
-          <div id="otBooks" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px;"></div>
-          <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px;font-weight:500;">신약</div>
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <button class="testament-tab active" id="tab-all" onclick="switchTestament('all')">전체</button>
+            <button class="testament-tab" id="tab-ot" onclick="switchTestament('ot')">구약</button>
+            <button class="testament-tab" id="tab-nt" onclick="switchTestament('nt')">신약</button>
+          </div>
+          <div id="otBooks" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;"></div>
           <div id="ntBooks" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
         </div>
         <div id="selectedBookInfo" style="display:none;background:var(--blue-light);border-radius:var(--radius-sm);padding:12px 14px;margin:14px 0;">
@@ -273,6 +293,48 @@ input[type=text].inline-edit{background:transparent;border:none;border-bottom:1.
           <div style="font-size:12px;color:var(--text-sub);margin-top:2px;" id="selectedBookChapters"></div>
         </div>
         <button class="btn-primary" style="width:100%;padding:11px;" onclick="createGoal()">이 목표로 시작하기</button>
+      </div>
+    </div>
+
+    <!-- ── 목표 수정 ── -->
+    <div id="page-editgoal" class="page">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+        <button onclick="backToDetail()" style="background:none;border:none;cursor:pointer;font-size:18px;color:var(--text-sub);">←</button>
+        <div class="page-title">목표 수정</div>
+      </div>
+      <div class="page-sub" id="editGoalSub"></div>
+      <div class="card" style="border:2px solid var(--blue);">
+        <div style="margin-bottom:16px;">
+          <div style="font-size:12px;color:var(--text-sub);margin-bottom:5px;">목표 제목</div>
+          <input type="text" id="editGoalTitle" placeholder="목표 제목을 입력하세요" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);margin-bottom:14px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <div style="font-size:12px;color:var(--text-sub);margin-bottom:5px;">시작일 (선택)</div>
+              <input type="date" id="editGoalStartDate" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);">
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text-sub);margin-bottom:5px;">종료일 (선택)</div>
+              <input type="date" id="editGoalEndDate" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);">
+            </div>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <div style="font-size:12px;color:var(--text-sub);margin-bottom:5px;font-weight:500;">성경책 변경 (선택 안 하면 기존 유지)</div>
+          <div style="background:var(--blue-light);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;color:var(--blue-text);font-weight:500;margin-bottom:10px;" id="editCurrentBook"></div>
+          <div style="display:flex;gap:6px;margin-bottom:12px;">
+            <button class="testament-tab active" id="edit-tab-all" onclick="switchEditTestament('all')">전체</button>
+            <button class="testament-tab" id="edit-tab-ot" onclick="switchEditTestament('ot')">구약</button>
+            <button class="testament-tab" id="edit-tab-nt" onclick="switchEditTestament('nt')">신약</button>
+          </div>
+          <div id="editOtBooks" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;"></div>
+          <div id="editNtBooks" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+        </div>
+        <div id="editSelectedBookInfo" style="display:none;background:var(--green-light);border-radius:var(--radius-sm);padding:10px 14px;margin:10px 0;">
+          <div style="font-size:13px;color:var(--green);font-weight:600;" id="editSelectedBookName"></div>
+          <div style="font-size:12px;color:var(--text-sub);margin-top:2px;" id="editSelectedBookChapters"></div>
+          <div style="font-size:11px;color:#c62828;margin-top:4px;">⚠ 성경책을 바꾸면 기존 읽기 기록이 초기화돼요</div>
+        </div>
+        <button class="btn-primary" style="width:100%;padding:11px;" onclick="saveGoalEdit()">수정 저장하기</button>
       </div>
     </div>
 
@@ -496,8 +558,8 @@ const COLORS=[{bg:'#E8EEF7',color:'#0C447C'},{bg:'#E8F5E9',color:'#1B5E20'},{bg:
 
 let groupName = '우리 소그룹 성경읽기';
 
-let members=[];
-let nextMemberId=1, pendingRemoveId=null, selectedChip='';
+let members=[{id:1,name:'리더',role:'leader',initials:'리더',streak:0,lastReadDate:''}];
+let nextMemberId=2, pendingRemoveId=null, selectedChip='';
 const MY_ID=5; // 기본값, 런타임에 _myId로 오버라이드됨
 function getMyId(){ return window._myId || MY_ID; }
 function amILeader(){ return members.find(m=>m.id===getMyId())?.role==='leader'; }
@@ -509,7 +571,7 @@ let selectedBook=null;
 
 const meditations=[];
 
-let profile={name:'',bio:'',photoUrl:''};
+let profile={name:'리더',bio:'',photoUrl:''};
 
 /* Firebase */
 let fbUrl='https://bible-group-6e1ca-default-rtdb.firebaseio.com', fbConnected=true;
@@ -596,22 +658,41 @@ function renderGoalList(){
   }
 }
 
+function calcDday(endDate){
+  if(!endDate) return null;
+  const today=new Date(); today.setHours(0,0,0,0);
+  const end=new Date(endDate); end.setHours(0,0,0,0);
+  const diff=Math.round((end-today)/(1000*60*60*24));
+  if(diff>0)  return {label:'D-'+diff,  style:'background:#e8eef7;color:#0c447c;'};
+  if(diff===0)return {label:'D-Day!',   style:'background:#fff3cd;color:#856404;'};
+  return      {label:'기한 초과 '+Math.abs(diff)+'일', style:'background:#fdecea;color:#c62828;'};
+}
+
 function goalCardHTML(g){
   const myRead=g.memberRead[getMyId()]||Array(g.chapters).fill(false);
   const done=myRead.filter(Boolean).length;
   const pct=Math.round(done/g.chapters*100);
   const isActive=g.status==='active';
-  return `<div class="goal-card ${isActive?'active-goal':'done-goal'}" style="position:relative;">
+  const ddayStr = calcDday(g.endDate);
+  const dateStr = g.startDate&&g.endDate
+    ? g.startDate.slice(5).replace('-','/')+' ~ '+g.endDate.slice(5).replace('-','/')
+    : g.createdAt+' 시작';
+  return `<div class="goal-card ${isActive?'active-goal':'done-goal'}">
     <div onclick="openGoal(${g.id})">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-        <div style="font-size:15px;font-weight:600;color:var(--text);">${g.title}</div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+        <div style="font-size:15px;font-weight:600;color:var(--text);flex:1;">${g.title}</div>
         <span class="goal-status ${isActive?'status-active':'status-done'}">${isActive?'진행 중':'완료'}</span>
+        <button onclick="event.stopPropagation();deleteGoal(${g.id})" id="del-goal-${g.id}" class="goal-del-btn" style="width:22px;height:22px;border-radius:var(--radius-sm);border:1px solid var(--border);background:transparent;cursor:pointer;font-size:12px;color:var(--text-hint);display:flex;align-items:center;justify-content:center;flex-shrink:0;" title="목표 삭제">✕</button>
       </div>
-      <div style="font-size:12px;color:var(--text-sub);margin-bottom:10px;">${g.book} · 총 ${g.chapters}장 · ${g.createdAt}</div>
-      <div class="progress-bar"><div class="progress-fill ${!isActive?'green':''}" style="width:${pct}%"></div></div>
-      <div style="font-size:12px;color:var(--text-sub);margin-top:5px;">내 달성률 ${pct}% · ${done}/${g.chapters}장</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--text-sub);">🗓 ${dateStr}</span>
+        ${ddayStr?`<span style="font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;${ddayStr.style}">${ddayStr.label}</span>`:''}
+      </div>
+      <div style="position:relative;">
+        <div class="progress-bar"><div class="progress-fill ${!isActive?'green':''}" style="width:${pct}%"></div></div>
+      </div>
+      <div style="font-size:12px;color:var(--text-sub);margin-top:6px;">내 달성률 ${pct}% · ${done}/${g.chapters}장</div>
     </div>
-    <button onclick="event.stopPropagation();deleteGoal(${g.id})" id="del-goal-${g.id}" style="position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text-hint);display:flex;align-items:center;justify-content:center;" title="목표 삭제">✕</button>
   </div>`;
 }
 
@@ -636,7 +717,10 @@ function renderGoalDetail(){
   const badge=document.getElementById('detailStatusBadge');
   badge.textContent=g.status==='active'?'진행 중':'완료';
   badge.className='goal-status '+(g.status==='active'?'status-active':'status-done');
-  document.getElementById('detailSub').textContent=`${g.book} · 총 ${g.chapters}장 · ${g.createdAt}`;
+  const dateRange = g.startDate&&g.endDate ? g.startDate+' ~ '+g.endDate : g.createdAt+' 시작';
+  const ddayInfo = calcDday(g.endDate);
+  const ddayText = ddayInfo ? '  '+ddayInfo.label : '';
+  document.getElementById('detailSub').textContent=`${g.book} · 총 ${g.chapters}장 · ${dateRange}${ddayText}`;
   document.getElementById('detailMyDone').textContent=myDone;
   document.getElementById('detailMyPct').textContent=myPct+'%';
   document.getElementById('detailGroupPct').textContent=avgPct+'%';
@@ -676,6 +760,10 @@ function renderGoalDetail(){
     const doneBadge = personalDone
       ? `<span style="font-size:10px;padding:2px 7px;border-radius:99px;background:var(--green-light);color:var(--green);font-weight:500;white-space:nowrap;">완독 ✓</span>`
       : '';
+    const streak = m.streak||0;
+    const streakBadge = streak>0
+      ? `<span style="font-size:11px;padding:2px 8px;border-radius:99px;background:var(--amber-light);color:var(--amber-text);white-space:nowrap;">🔥 ${streak}일</span>`
+      : '';
     return `<div class="member-row">
       <div class="avatar" style="background:${c.bg};color:${c.color};">${m.initials}</div>
       <div class="member-info">
@@ -683,23 +771,48 @@ function renderGoalDetail(){
         <div class="member-prog">${d}/${g.chapters}장</div>
         <div class="mini-bar-wrap"><div class="mini-bar" style="width:${p}%"></div></div>
       </div>
-      <div style="font-size:13px;font-weight:500;color:var(--blue);min-width:36px;text-align:right;">${p}%</div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+        <div style="font-size:13px;font-weight:500;color:var(--blue);">${p}%</div>
+        ${streakBadge}
+      </div>
     </div>`;
   }).join('');
 
   // 묵상 말씀 업데이트
   document.getElementById('medVerseText').textContent=g.book+' 통독 중';
+
+  // 수정 버튼: 목표 만든 사람 or 리더만 표시
+  const editBtn=document.getElementById('editGoalBtn');
+  if(editBtn) editBtn.style.display=(g.creatorId===getMyId()||amILeader())?'inline-block':'none';
 }
 
 function toggleChapter(idx){
   const g=goals.find(x=>x.id===currentGoalId);
   if(!g) return;
-  // 목표가 닫혀도 개인 체크는 계속 가능, memberRead 없으면 생성
   if(!g.memberRead[getMyId()]) g.memberRead[getMyId()]=Array(g.chapters).fill(false);
-  g.memberRead[getMyId()][idx]=!g.memberRead[getMyId()][idx];
+  const wasChecked = g.memberRead[getMyId()][idx];
+  g.memberRead[getMyId()][idx]=!wasChecked;
+  // 체크할 때만 스트릭 업데이트
+  if(!wasChecked) updateStreak();
   renderGoalDetail();
   fbSave('goals',goals);
-  if(g.memberRead[getMyId()][idx]) showToast(`${g.book} ${idx+1}장 읽기 완료!`);
+  fbSave('members',members);
+  if(!wasChecked) showToast(`${g.book} ${idx+1}장 읽기 완료!`);
+}
+
+function updateStreak(){
+  const me=members.find(m=>m.id===getMyId());
+  if(!me) return;
+  const today=new Date().toISOString().slice(0,10);
+  const last=me.lastReadDate||'';
+  if(last===today) return; // 오늘 이미 업데이트함
+  const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);
+  if(last===yesterday){
+    me.streak=(me.streak||0)+1; // 연속 유지
+  } else if(last!==today){
+    me.streak=1; // 리셋 후 1일차
+  }
+  me.lastReadDate=today;
 }
 
 // 개인 달성 표시 (멤버용)
@@ -723,6 +836,83 @@ function deleteGoal(id){
   fbSave('goals',goals);
   renderGoalList();
   showToast('목표가 삭제됐어요.');
+}
+
+// 목표 수정 열기
+let editSelectedBook = null;
+
+function openGoalEdit(){
+  const g=goals.find(x=>x.id===currentGoalId);
+  if(!g) return;
+  document.getElementById('editGoalSub').textContent=g.book+' · '+g.createdAt;
+  document.getElementById('editGoalTitle').value=g.title;
+  document.getElementById('editGoalStartDate').value=g.startDate||'';
+  document.getElementById('editGoalEndDate').value=g.endDate||'';
+  document.getElementById('editCurrentBook').textContent='현재: '+g.book+' ('+g.chapters+'장)';
+  document.getElementById('editSelectedBookInfo').style.display='none';
+  editSelectedBook=null;
+  // 책 버튼 초기화
+  initEditBookButtons();
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-editgoal').classList.add('active');
+}
+
+function backToDetail(){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-goaldetail').classList.add('active');
+  renderGoalDetail();
+}
+
+function initEditBookButtons(){
+  ['editOtBooks','editNtBooks'].forEach(id=>document.getElementById(id).innerHTML='');
+  switchEditTestament('all');
+  function makeBtn(b,type){
+    const btn=document.createElement('button');
+    btn.textContent=b.name;
+    btn.style.cssText='font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--border);background:var(--surface);color:var(--text-sub);cursor:pointer;font-family:inherit;transition:all .15s;';
+    btn.onclick=()=>selectEditBook(b,btn);
+    document.getElementById(type).appendChild(btn);
+  }
+  BIBLE.OT.forEach(b=>makeBtn(b,'editOtBooks'));
+  BIBLE.NT.forEach(b=>makeBtn(b,'editNtBooks'));
+}
+
+function selectEditBook(b,btn){
+  editSelectedBook=b;
+  document.querySelectorAll('#editOtBooks button,#editNtBooks button').forEach(el=>{
+    el.style.background='var(--surface)';el.style.color='var(--text-sub)';
+    el.style.borderColor='var(--border)';el.style.fontWeight='400';
+  });
+  btn.style.background='var(--blue)';btn.style.color='white';
+  btn.style.borderColor='var(--blue)';btn.style.fontWeight='500';
+  document.getElementById('editSelectedBookInfo').style.display='block';
+  document.getElementById('editSelectedBookName').textContent=b.name+' 선택됨';
+  document.getElementById('editSelectedBookChapters').textContent='총 '+b.c+'장';
+}
+
+function saveGoalEdit(){
+  const g=goals.find(x=>x.id===currentGoalId);
+  if(!g) return;
+  const newTitle=document.getElementById('editGoalTitle').value.trim();
+  if(!newTitle){showToast('제목을 입력해 주세요.');return;}
+  g.title=newTitle;
+  g.startDate=document.getElementById('editGoalStartDate').value||'';
+  g.endDate=document.getElementById('editGoalEndDate').value||'';
+  // 성경책이 바뀐 경우 읽기 기록 초기화
+  if(editSelectedBook){
+    const isMulti=editSelectedBook.multi;
+    const newBook=isMulti?(editSelectedBook.type==='all'?'성경 전권':editSelectedBook.type==='ot'?'구약 전권':'신약 전권'):editSelectedBook.name;
+    const newChapters=isMulti?editSelectedBook.books.reduce((s,b)=>s+b.c,0):editSelectedBook.c;
+    if(newBook!==g.book){
+      if(!confirm(`성경책을 '${g.book}'에서 '${newBook}'으로 바꿀까요?\n기존 읽기 기록이 모두 초기화돼요.`)) return;
+      g.book=newBook; g.chapters=newChapters;
+      Object.keys(g.memberRead).forEach(id=>{g.memberRead[id]=Array(g.chapters).fill(false);});
+      g.memberDone={};
+    }
+  }
+  fbSave('goals',goals);
+  showToast('목표가 수정됐어요!');
+  backToDetail();
 }
 
 // 목표 마감 (리더 전용) - 닫혀도 개인 체크는 계속 가능
@@ -751,6 +941,77 @@ function initBookButtons(){
   BIBLE.NT.forEach(b=>makeBtn(b,'nt'));
 }
 
+function switchTestament(type){
+  const tab=document.getElementById('tab-'+type);
+  const isActive=tab.classList.contains('active');
+  // 이미 선택된 탭 다시 누르면 취소
+  if(isActive){
+    tab.classList.remove('active');
+    document.querySelectorAll('#otBooks button,#ntBooks button').forEach(btn=>{
+      btn.style.background='var(--surface)';btn.style.color='var(--text-sub)';
+      btn.style.borderColor='var(--border)';btn.style.fontWeight='400';
+    });
+    selectedBook=null;
+    document.getElementById('selectedBookInfo').style.display='none';
+    return;
+  }
+  // 탭 강조 (다른 탭 해제)
+  document.querySelectorAll('.testament-tab[id^="tab-"]').forEach(b=>b.classList.remove('active'));
+  tab.classList.add('active');
+  // 해당 범위 전체 선택
+  const books = type==='all' ? [...BIBLE.OT,...BIBLE.NT]
+               : type==='ot' ? BIBLE.OT : BIBLE.NT;
+  document.querySelectorAll('#otBooks button,#ntBooks button').forEach(btn=>{
+    btn.style.background='var(--surface)';btn.style.color='var(--text-sub)';
+    btn.style.borderColor='var(--border)';btn.style.fontWeight='400';
+  });
+  books.forEach(b=>{
+    const btn=[...document.querySelectorAll('#otBooks button,#ntBooks button')].find(el=>el.textContent===b.name);
+    if(btn){btn.style.background='var(--blue)';btn.style.color='white';btn.style.borderColor='var(--blue)';btn.style.fontWeight='500';}
+  });
+  selectedBook={multi:true,books,type};
+  document.getElementById('selectedBookInfo').style.display='block';
+  document.getElementById('selectedBookName').textContent =
+    type==='all' ? '성경 전권 선택됨 (66권)' :
+    type==='ot'  ? '구약 전권 선택됨 (39권)' : '신약 전권 선택됨 (27권)';
+  document.getElementById('selectedBookChapters').textContent =
+    '총 '+books.reduce((s,b)=>s+b.c,0)+'장';
+}
+
+function switchEditTestament(type){
+  const tab=document.getElementById('edit-tab-'+type);
+  const isActive=tab.classList.contains('active');
+  if(isActive){
+    tab.classList.remove('active');
+    document.querySelectorAll('#editOtBooks button,#editNtBooks button').forEach(btn=>{
+      btn.style.background='var(--surface)';btn.style.color='var(--text-sub)';
+      btn.style.borderColor='var(--border)';btn.style.fontWeight='400';
+    });
+    editSelectedBook=null;
+    document.getElementById('editSelectedBookInfo').style.display='none';
+    return;
+  }
+  document.querySelectorAll('.testament-tab[id^="edit-tab-"]').forEach(b=>b.classList.remove('active'));
+  tab.classList.add('active');
+  const books = type==='all' ? [...BIBLE.OT,...BIBLE.NT]
+               : type==='ot' ? BIBLE.OT : BIBLE.NT;
+  document.querySelectorAll('#editOtBooks button,#editNtBooks button').forEach(btn=>{
+    btn.style.background='var(--surface)';btn.style.color='var(--text-sub)';
+    btn.style.borderColor='var(--border)';btn.style.fontWeight='400';
+  });
+  books.forEach(b=>{
+    const btn=[...document.querySelectorAll('#editOtBooks button,#editNtBooks button')].find(el=>el.textContent===b.name);
+    if(btn){btn.style.background='var(--blue)';btn.style.color='white';btn.style.borderColor='var(--blue)';btn.style.fontWeight='500';}
+  });
+  editSelectedBook={multi:true,books,type};
+  document.getElementById('editSelectedBookInfo').style.display='block';
+  document.getElementById('editSelectedBookName').textContent =
+    type==='all' ? '성경 전권 선택됨 (66권)' :
+    type==='ot'  ? '구약 전권 선택됨 (39권)' : '신약 전권 선택됨 (27권)';
+  document.getElementById('editSelectedBookChapters').textContent =
+    '총 '+books.reduce((s,b)=>s+b.c,0)+'장';
+}
+
 function resetBookPicker(){
   selectedBook=null;
   document.querySelectorAll('#otBooks button,#ntBooks button').forEach(btn=>{
@@ -758,7 +1019,11 @@ function resetBookPicker(){
     btn.style.borderColor='var(--border)';btn.style.fontWeight='400';
   });
   document.getElementById('goalTitle').value='';
+  document.getElementById('goalStartDate').value='';
+  document.getElementById('goalEndDate').value='';
   document.getElementById('selectedBookInfo').style.display='none';
+  // 탭 초기화 - 전체로
+  switchTestament('all');
 }
 
 function selectBook(b,btn){
@@ -776,18 +1041,21 @@ function selectBook(b,btn){
 
 function createGoal(){
   if(!selectedBook){showToast('성경책을 먼저 선택해 주세요.');return;}
-  const title=document.getElementById('goalTitle').value.trim()||selectedBook.name+' 통독';
+  const isMulti = selectedBook.multi;
+  const bookName = isMulti
+    ? (selectedBook.type==='all'?'성경 전권':selectedBook.type==='ot'?'구약 전권':'신약 전권')
+    : selectedBook.name;
+  const totalChapters = isMulti
+    ? selectedBook.books.reduce((s,b)=>s+b.c,0)
+    : selectedBook.c;
+  const title=document.getElementById('goalTitle').value.trim()||bookName+' 통독';
   const memberRead={};
-  members.forEach(m=>{
-    const arr=Array(selectedBook.c).fill(false);
-    // 샘플 진행률 (데모용)
-    const sampleDone=m.id===1?Math.floor(selectedBook.c*.7):m.id===5?Math.floor(selectedBook.c*.4):Math.floor(Math.random()*selectedBook.c*.6);
-    for(let i=0;i<sampleDone;i++) arr[i]=true;
-    memberRead[m.id]=arr;
-  });
+  members.forEach(m=>{ memberRead[m.id]=Array(totalChapters).fill(false); });
   const now=new Date();
   const dateStr=`${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}`;
-  const newGoal={id:Date.now(),title,book:selectedBook.name,chapters:selectedBook.c,status:'active',memberRead,createdAt:dateStr};
+  const startDate=document.getElementById('goalStartDate').value||'';
+  const endDate=document.getElementById('goalEndDate').value||'';
+  const newGoal={id:Date.now(),title,book:bookName,chapters:totalChapters,status:'active',memberRead,createdAt:dateStr,creatorId:getMyId(),startDate,endDate};
   goals.unshift(newGoal);
   fbSave('goals',goals);
   showToast(`'${title}' 목표가 시작됐어요!`);
@@ -822,7 +1090,7 @@ function renderCommunity(){
         <div class="member-name">${m.name}<span class="role-badge ${m.role==='leader'?'role-leader':'role-member'}">${m.role==='leader'?'리더':'멤버'}</span></div>
         ${activeGoalLines||'<div style="font-size:12px;color:var(--text-hint);">진행 중인 목표 없음</div>'}
       </div>
-      ${m.streak>0?`<span class="streak">🔥 ${m.streak}일</span>`:''}
+      ${(m.streak||0)>0?`<span class="streak">🔥 ${m.streak}일</span>`:''}
     </div>`;
   }).join('');
 }
@@ -948,12 +1216,14 @@ function renderProfile(){
   document.getElementById('profileName').value=profile.name;
   document.getElementById('profileBio').value=profile.bio;
   updateProfilePreviews();
-  // 리더만 소그룹 설정 카드 표시
-  const groupCard = document.getElementById('groupSettingCard');
-  if(groupCard){
-    groupCard.style.display = amILeader() ? 'block' : 'none';
-    document.getElementById('groupNameInput').value = groupName;
-  }
+  // 리더만 소그룹 설정 카드 표시 (데이터 로드 후 체크)
+  setTimeout(()=>{
+    const groupCard = document.getElementById('groupSettingCard');
+    if(groupCard){
+      groupCard.style.display = amILeader() ? 'block' : 'none';
+      document.getElementById('groupNameInput').value = groupName;
+    }
+  }, 100);
 }
 function updateProfilePreviews(){
   const initials=profile.name?profile.name.slice(0,2):'나';
@@ -1186,6 +1456,7 @@ function launchApp(){
 }
 
 // ── 앱 시작 진입점 ──
+window._myId = 1; // 기본 리더 ID
 const isOnboarded = localStorage.getItem('onboarded');
 const savedMyName = localStorage.getItem('myName');
 
