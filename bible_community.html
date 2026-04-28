@@ -489,8 +489,9 @@ let members=[
   {id:5,name:'홍길동 (나)',role:'member',initials:'나',streak:7},
 ];
 let nextMemberId=6, pendingRemoveId=null, selectedChip='';
-const MY_ID=5;
-function amILeader(){ return members.find(m=>m.id===MY_ID)?.role==='leader'; }
+const MY_ID=5; // 기본값, 런타임에 _myId로 오버라이드됨
+function getMyId(){ return window._myId || MY_ID; }
+function amILeader(){ return members.find(m=>m.id===getMyId())?.role==='leader'; }
 
 // 목표 목록: [{id, title, book, chapters, status:'active'|'done', memberRead:{멤버id:[bool,...]}, createdAt}]
 let goals=[];
@@ -586,18 +587,21 @@ function renderGoalList(){
 }
 
 function goalCardHTML(g){
-  const myRead=g.memberRead[5]||[];
+  const myRead=g.memberRead[getMyId()]||Array(g.chapters).fill(false);
   const done=myRead.filter(Boolean).length;
   const pct=Math.round(done/g.chapters*100);
   const isActive=g.status==='active';
-  return `<div class="goal-card ${isActive?'active-goal':'done-goal'}" onclick="openGoal(${g.id})">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <div style="font-size:15px;font-weight:600;color:var(--text);">${g.title}</div>
-      <span class="goal-status ${isActive?'status-active':'status-done'}">${isActive?'진행 중':'완료'}</span>
+  return `<div class="goal-card ${isActive?'active-goal':'done-goal'}" style="position:relative;">
+    <div onclick="openGoal(${g.id})">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <div style="font-size:15px;font-weight:600;color:var(--text);">${g.title}</div>
+        <span class="goal-status ${isActive?'status-active':'status-done'}">${isActive?'진행 중':'완료'}</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:10px;">${g.book} · 총 ${g.chapters}장 · ${g.createdAt}</div>
+      <div class="progress-bar"><div class="progress-fill ${!isActive?'green':''}" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:var(--text-sub);margin-top:5px;">내 달성률 ${pct}% · ${done}/${g.chapters}장</div>
     </div>
-    <div style="font-size:12px;color:var(--text-sub);margin-bottom:10px;">${g.book} · 총 ${g.chapters}장 · ${g.createdAt}</div>
-    <div class="progress-bar"><div class="progress-fill ${!isActive?'green':''}" style="width:${pct}%"></div></div>
-    <div style="font-size:12px;color:var(--text-sub);margin-top:5px;">내 달성률 ${pct}% · ${done}/${g.chapters}장</div>
+    ${amILeader()?`<button onclick="event.stopPropagation();deleteGoal(${g.id})" style="position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:14px;color:var(--text-hint);display:flex;align-items:center;justify-content:center;" title="목표 삭제">✕</button>`:''}
   </div>`;
 }
 
@@ -611,7 +615,7 @@ function openGoal(id){
 function renderGoalDetail(){
   const g=goals.find(x=>x.id===currentGoalId);
   if(!g) return;
-  const myRead=g.memberRead[5]||[];
+  const myRead=g.memberRead[getMyId()]||Array(g.chapters).fill(false);
   const myDone=myRead.filter(Boolean).length;
   const myPct=Math.round(myDone/g.chapters*100);
   let totalPct=0;
@@ -634,7 +638,7 @@ function renderGoalDetail(){
     <div onclick="toggleChapter(${i})" style="width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;cursor:pointer;border:1px solid ${done?'var(--blue)':'var(--border)'};background:${done?'var(--blue)':'var(--surface)'};color:${done?'white':'var(--text-sub)'};transition:all .15s;">${i+1}</div>`).join('');
 
   // 개인 달성 버튼: 100% 달성 & 아직 개인 완료 안 함 & 목표 진행중
-  const myDoneFlag = g.memberDone && g.memberDone[MY_ID];
+  const myDoneFlag = g.memberDone && g.memberDone[getMyId()];
   const personalBtn = document.getElementById('personalDoneBtn');
   personalBtn.style.display = (!myDoneFlag && myPct===100 && g.status==='active') ? 'block' : 'none';
   if(myDoneFlag) {
@@ -675,10 +679,11 @@ function toggleChapter(idx){
   const g=goals.find(x=>x.id===currentGoalId);
   if(!g) return;
   // 목표가 닫혀도 개인 체크는 계속 가능
-  g.memberRead[MY_ID][idx]=!g.memberRead[MY_ID][idx];
+  if(!g.memberRead[getMyId()]) g.memberRead[getMyId()]=Array(g.chapters).fill(false);
+  g.memberRead[getMyId()][idx]=!g.memberRead[getMyId()][idx];
   renderGoalDetail();
   fbSave('goals',goals);
-  if(g.memberRead[MY_ID][idx]) showToast(`${g.book} ${idx+1}장 읽기 완료!`);
+  if(g.memberRead[getMyId()][idx]) showToast(`${g.book} ${idx+1}장 읽기 완료!`);
 }
 
 // 개인 달성 표시 (멤버용)
@@ -686,11 +691,22 @@ function markPersonalDone(){
   const g=goals.find(x=>x.id===currentGoalId);
   if(!g) return;
   if(!g.memberDone) g.memberDone={};
-  g.memberDone[MY_ID]=true;
+  g.memberDone[getMyId()]=true;
   document.getElementById('personalDoneBtn').style.display='none';
   renderGoalDetail();
   fbSave('goals',goals);
   showToast('🎉 다 읽으셨어요! 정말 수고하셨습니다!');
+}
+
+// 목표 삭제 (리더 전용)
+function deleteGoal(id){
+  const g=goals.find(x=>x.id===id);
+  if(!g||!amILeader()) return;
+  if(!confirm(`'${g.title}' 목표를 삭제할까요?\n삭제하면 모든 읽기 기록이 사라져요.`)) return;
+  goals=goals.filter(x=>x.id!==id);
+  fbSave('goals',goals);
+  renderGoalList();
+  showToast('목표가 삭제됐어요.');
 }
 
 // 목표 마감 (리더 전용) - 닫혀도 개인 체크는 계속 가능
@@ -1041,6 +1057,8 @@ function selectRole(role) {
   obRole = role;
   document.getElementById('roleLeaderBtn').classList.toggle('selected', role==='leader');
   document.getElementById('roleMemberBtn').classList.toggle('selected', role==='member');
+  // 선택하면 바로 다음 단계로
+  setTimeout(() => obNext(), 300);
 }
 
 function showObStep(id) {
