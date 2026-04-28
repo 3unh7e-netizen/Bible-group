@@ -185,7 +185,7 @@ input[type=text].inline-edit{background:transparent;border:none;border-bottom:1.
       <div class="member-chip" onclick="goPage('profile',null)" id="sidebarChip">
         <div class="av" id="sidebarAv">나</div>
         <div style="flex:1;min-width:0;">
-          <div id="sidebarName" style="font-size:12px;color:rgba(255,255,255,0.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">홍길동님</div>
+          <div id="sidebarName" style="font-size:12px;color:rgba(255,255,255,0.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
           <div id="sidebarRole" style="font-size:10px;color:rgba(255,255,255,0.4);">멤버 · 프로필 설정</div>
         </div>
       </div>
@@ -379,10 +379,25 @@ input[type=text].inline-edit{background:transparent;border:none;border-bottom:1.
             <img id="profileImgPreview" src="" alt="" style="display:none;width:44px;height:44px;border-radius:50%;object-fit:cover;position:absolute;top:0;left:0;">
           </div>
           <div>
-            <div style="font-size:15px;font-weight:500;color:var(--text);" id="profilePreviewName">홍길동 (나)</div>
+            <div style="font-size:15px;font-weight:500;color:var(--text);" id="profilePreviewName"></div>
             <div style="font-size:12px;color:var(--text-sub);margin-top:2px;" id="profilePreviewBio">소그룹 멤버</div>
           </div>
         </div>
+      </div>
+
+      <div id="groupSettingCard" class="card" style="margin-top:14px;display:none;">
+        <div class="card-title">소그룹 설정</div>
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px;color:var(--text-sub);margin-bottom:5px;">소그룹 이름</div>
+          <input type="text" id="groupNameInput" placeholder="소그룹 이름을 입력하세요" style="width:100%;padding:9px 12px;border-radius:var(--radius-sm);border:1px solid var(--border);font-size:13px;font-family:inherit;color:var(--text);">
+        </div>
+        <button class="btn-primary" style="width:100%;padding:11px;" onclick="saveGroupName()">저장하기</button>
+      </div>
+
+      <div class="card" style="border:1px solid var(--red-light);margin-top:14px;">
+        <div class="card-title" style="color:var(--red);">앱 초기화</div>
+        <div style="font-size:13px;color:var(--text-sub);margin-bottom:14px;line-height:1.6;">온보딩 화면으로 돌아가요.<br>내 로컬 데이터가 삭제되고 다시 이름을 입력할 수 있어요.</div>
+        <button onclick="resetApp()" style="padding:9px 18px;border-radius:var(--radius-sm);border:1px solid var(--red);background:var(--red-light);color:var(--red);font-size:13px;cursor:pointer;font-family:inherit;">초기화 (온보딩으로)</button>
       </div>
     </div>
 
@@ -481,14 +496,8 @@ const COLORS=[{bg:'#E8EEF7',color:'#0C447C'},{bg:'#E8F5E9',color:'#1B5E20'},{bg:
 
 let groupName = '우리 소그룹 성경읽기';
 
-let members=[
-  {id:1,name:'김목사님',role:'leader',initials:'김목',streak:12},
-  {id:2,name:'박집사님',role:'member',initials:'박집',streak:8},
-  {id:3,name:'이권사님',role:'member',initials:'이권',streak:5},
-  {id:4,name:'최성도님',role:'member',initials:'최성',streak:0},
-  {id:5,name:'홍길동 (나)',role:'member',initials:'나',streak:7},
-];
-let nextMemberId=6, pendingRemoveId=null, selectedChip='';
+let members=[];
+let nextMemberId=1, pendingRemoveId=null, selectedChip='';
 const MY_ID=5; // 기본값, 런타임에 _myId로 오버라이드됨
 function getMyId(){ return window._myId || MY_ID; }
 function amILeader(){ return members.find(m=>m.id===getMyId())?.role==='leader'; }
@@ -498,12 +507,9 @@ let goals=[];
 let currentGoalId=null;
 let selectedBook=null;
 
-const meditations=[
-  {id:1,verse:'마태복음 6:33',authorName:'박집사님',authorInitials:'박집',colorIdx:1,time:'오늘 오전 7:12',body:'오늘 말씀을 읽으며 내가 얼마나 먼저 하나님 나라를 구하고 있는지 돌아보게 됐어요.',comments:[{name:'김목사님',text:'은혜로운 나눔 감사해요 🙏'},{name:'이권사님',text:'아멘! 함께 기도해요'}]},
-  {id:2,verse:'마태복음 5:16',authorName:'이권사님',authorInitials:'이권',colorIdx:2,time:'어제 오후 9:30',body:'작은 친절, 따뜻한 말 한마디가 빛을 비추는 것임을 깨달았어요.',comments:[{name:'최성도님',text:'도전받았습니다!'}]},
-];
+const meditations=[];
 
-let profile={name:'홍길동 (나)',bio:'',photoUrl:''};
+let profile={name:'',bio:'',photoUrl:''};
 
 /* Firebase */
 let fbUrl='https://bible-group-6e1ca-default-rtdb.firebaseio.com', fbConnected=true;
@@ -584,6 +590,10 @@ function renderGoalList(){
     html+=done.map(g=>goalCardHTML(g)).join('');
   }
   el.innerHTML=html;
+  // 리더가 아니면 삭제 버튼 숨기기
+  if(!amILeader()){
+    el.querySelectorAll('[id^="del-goal-"]').forEach(btn=>btn.style.display='none');
+  }
 }
 
 function goalCardHTML(g){
@@ -601,7 +611,7 @@ function goalCardHTML(g){
       <div class="progress-bar"><div class="progress-fill ${!isActive?'green':''}" style="width:${pct}%"></div></div>
       <div style="font-size:12px;color:var(--text-sub);margin-top:5px;">내 달성률 ${pct}% · ${done}/${g.chapters}장</div>
     </div>
-    ${amILeader()?`<button onclick="event.stopPropagation();deleteGoal(${g.id})" style="position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:14px;color:var(--text-hint);display:flex;align-items:center;justify-content:center;" title="목표 삭제">✕</button>`:''}
+    <button onclick="event.stopPropagation();deleteGoal(${g.id})" id="del-goal-${g.id}" style="position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;font-size:13px;color:var(--text-hint);display:flex;align-items:center;justify-content:center;" title="목표 삭제">✕</button>
   </div>`;
 }
 
@@ -634,7 +644,13 @@ function renderGoalDetail(){
   document.getElementById('detailMyBar').style.width=myPct+'%';
 
   // 장 그리드
-  document.getElementById('detailChapterGrid').innerHTML=myRead.map((done,i)=>`
+  // memberRead에 내 ID가 없으면 빈 배열 생성 후 Firebase에 저장
+  if(!g.memberRead[getMyId()]) {
+    g.memberRead[getMyId()] = Array(g.chapters).fill(false);
+    fbSave('goals', goals);
+  }
+  const myReadFinal = g.memberRead[getMyId()];
+  document.getElementById('detailChapterGrid').innerHTML=myReadFinal.map((done,i)=>`
     <div onclick="toggleChapter(${i})" style="width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;cursor:pointer;border:1px solid ${done?'var(--blue)':'var(--border)'};background:${done?'var(--blue)':'var(--surface)'};color:${done?'white':'var(--text-sub)'};transition:all .15s;">${i+1}</div>`).join('');
 
   // 개인 달성 버튼: 100% 달성 & 아직 개인 완료 안 함 & 목표 진행중
@@ -678,7 +694,7 @@ function renderGoalDetail(){
 function toggleChapter(idx){
   const g=goals.find(x=>x.id===currentGoalId);
   if(!g) return;
-  // 목표가 닫혀도 개인 체크는 계속 가능
+  // 목표가 닫혀도 개인 체크는 계속 가능, memberRead 없으면 생성
   if(!g.memberRead[getMyId()]) g.memberRead[getMyId()]=Array(g.chapters).fill(false);
   g.memberRead[getMyId()][idx]=!g.memberRead[getMyId()][idx];
   renderGoalDetail();
@@ -701,7 +717,7 @@ function markPersonalDone(){
 // 목표 삭제 (리더 전용)
 function deleteGoal(id){
   const g=goals.find(x=>x.id===id);
-  if(!g||!amILeader()) return;
+  if(!g) return;
   if(!confirm(`'${g.title}' 목표를 삭제할까요?\n삭제하면 모든 읽기 기록이 사라져요.`)) return;
   goals=goals.filter(x=>x.id!==id);
   fbSave('goals',goals);
@@ -932,6 +948,12 @@ function renderProfile(){
   document.getElementById('profileName').value=profile.name;
   document.getElementById('profileBio').value=profile.bio;
   updateProfilePreviews();
+  // 리더만 소그룹 설정 카드 표시
+  const groupCard = document.getElementById('groupSettingCard');
+  if(groupCard){
+    groupCard.style.display = amILeader() ? 'block' : 'none';
+    document.getElementById('groupNameInput').value = groupName;
+  }
 }
 function updateProfilePreviews(){
   const initials=profile.name?profile.name.slice(0,2):'나';
@@ -961,6 +983,16 @@ function saveProfile(){
   if(!name){showToast('이름을 입력해 주세요.');return;}
   profile.name=name;profile.bio=document.getElementById('profileBio').value.trim();
   updateProfilePreviews();fbSave('profile',profile);showToast('프로필이 저장됐어요 🙏');
+}
+
+function saveGroupName(){
+  const name=document.getElementById('groupNameInput').value.trim();
+  if(!name){showToast('소그룹 이름을 입력해 주세요.');return;}
+  groupName=name;
+  document.getElementById('groupNameDisplay').textContent=name;
+  document.title=name;
+  fbSave('groupName',name);
+  showToast('소그룹 이름이 저장됐어요!');
 }
 
 /* ────────────────────────────────────────
@@ -1103,6 +1135,7 @@ async function obFinishLeader() {
   goals=[]; meditations.length=0;
   localStorage.setItem('onboarded','1');
   localStorage.setItem('myName',name);
+  localStorage.setItem('myId','1');
   await fbSave('groupName',groupName);
   await fbSave('members',members);
   await fbSave('goals',goals);
@@ -1139,6 +1172,7 @@ async function obFinishMember() {
   }
   localStorage.setItem('onboarded','1');
   localStorage.setItem('myName',name);
+  localStorage.setItem('myId',String(newId));
   launchApp();
 }
 
@@ -1162,10 +1196,13 @@ if(isOnboarded) {
     const remoteMembers=await fbLoad('members'); if(remoteMembers) members=remoteMembers;
     const remoteMeds=await fbLoad('meditations'); if(remoteMeds){meditations.length=0;remoteMeds.forEach(m=>meditations.push(m));}
     // 내 프로필 복원
-    if(savedMyName){
-      profile.name=savedMyName;
+    const savedMyId = localStorage.getItem('myId');
+    if(savedMyId) window._myId = parseInt(savedMyId);
+    if(savedMyName) profile.name = savedMyName;
+    // myId가 없으면 이름으로 fallback 검색
+    if(!window._myId && savedMyName){
       const myMember=members.find(m=>m.name===savedMyName);
-      if(myMember) window._myId=myMember.id;
+      if(myMember){ window._myId=myMember.id; localStorage.setItem('myId',String(myMember.id)); }
     }
     const remoteGroupName=await fbLoad('groupName');
     if(remoteGroupName){groupName=remoteGroupName;document.getElementById('groupNameDisplay').textContent=groupName;document.title=groupName;}
